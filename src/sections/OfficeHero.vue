@@ -325,8 +325,7 @@ onBeforeUnmount(() => {
   gap: clamp(.65rem, 1vw, .9rem);
   width: 100%;
   padding: clamp(1.1rem, 1.8vw, 1.55rem);
-  border: 1px solid var(--intro-frame);
-  border-left: 2px solid var(--intro-edge);
+  border: 0;
   background: linear-gradient(145deg, var(--intro-panel), color-mix(in srgb, var(--intro-panel) 94%, #253431) 72%, var(--intro-panel));
   box-shadow: 0 1.5rem 4rem #0008, inset 0 1px #ffffff10, inset 0 -1px #0005;
   backdrop-filter: blur(13px);
@@ -352,14 +351,14 @@ onBeforeUnmount(() => {
   overflow-wrap: normal;
 }
 .hero__punchline { margin: .4rem 0 0; color: var(--intro-cyan); font: 600 clamp(1rem, 2.7cqi, 1.18rem)/1.35 Manrope, sans-serif; }
-.hero__personal-section, .hero__world { min-width: 0; padding-top: .75rem; border-top: 1px solid var(--intro-frame); }
+.hero__personal-section, .hero__world { min-width: 0; padding-top: .75rem; border-top: 0; }
 .hero__personal-section h2, .hero__world h2 { margin: 0 0 .45rem; color: var(--intro-heading); font: 700 clamp(.98rem, 2.65cqi, 1.12rem)/1.35 Manrope, sans-serif; letter-spacing: -.025em; text-transform: none; }
 .hero__personal-section p, .hero__world p { margin: .45rem 0 0; color: var(--intro-body); font: 400 clamp(.9rem, 2.1cqi, 1rem)/1.52 Manrope, sans-serif; }
 .hero__personal-section strong { color: var(--intro-strong); font-weight: 700; }
 .hero__world h2 { color: var(--intro-warm); }
-.hero__exploration { min-width: 0; padding: .35rem .8rem; background: var(--intro-cue-bg); transition: background-color .5s ease; }
-.hero__exploration-cues { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.hero__exploration-cues li { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .42rem 0; color: var(--intro-cue-text); font: 500 clamp(.84rem, 2.1cqi, .94rem)/1.4 Manrope, sans-serif; }
+.hero__exploration { min-width: 0; padding: .35rem .8rem; border: 0; background: var(--intro-cue-bg); transition: background-color .5s ease; }
+.hero__exploration-cues { display: grid; gap: 0; margin: 0; padding: 0; border: 0; list-style: none; }
+.hero__exploration-cues li { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .42rem 0; border: 0; color: var(--intro-cue-text); font: 500 clamp(.84rem, 2.1cqi, .94rem)/1.4 Manrope, sans-serif; }
 .hero__exploration-cues svg { flex: 0 0 1.05rem; width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--intro-cyan); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hero__exploration-cues li > span { min-width: 0; }
 .hero-copy-drawer .hero__cat-note { margin: .05rem 0 0; color: var(--intro-note); font: italic .68rem/1.4 Manrope, sans-serif; }
