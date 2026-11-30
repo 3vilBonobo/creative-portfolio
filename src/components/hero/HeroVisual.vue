@@ -17,6 +17,7 @@ const documentHidden = ref(document.visibilityState === "hidden");
 const nearViewport = ref(true);
 const nightFailed = ref(false);
 const effectsPaused = computed(() => documentHidden.value || !nearViewport.value);
+const isGoldenHour = computed(() => state.value.timePhase === "goldenHour");
 const nightOpacity = computed(() => nightFailed.value ? 0 : ({ dawn: .18, day: 0, goldenHour: 0, dusk: .6, night: 1 } as const)[state.value.timePhase]);
 let sceneObserver: IntersectionObserver | undefined;
 let context: gsap.Context | undefined;
@@ -63,9 +64,9 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="hero-visual hero-visual--wide" aria-hidden="true">
     <div class="hero-scene" :data-phase="state.timePhase">
-      <picture class="hero-scene__plate hero-scene__plate--day"><img :src="HERO_SCENE.day" :width="HERO_SCENE.width" :height="HERO_SCENE.height" alt="" fetchpriority="high"></picture>
+      <picture class="hero-scene__plate hero-scene__plate--day"><img :src="isGoldenHour ? HERO_SCENE.goldenHour : HERO_SCENE.day" :width="HERO_SCENE.width" :height="HERO_SCENE.height" :class="{ 'hero-scene__golden-hour-art': isGoldenHour }" alt="" fetchpriority="high"></picture>
       <picture class="hero-scene__plate hero-scene__plate--night" :style="{ opacity: nightOpacity }"><img :src="HERO_SCENE.night" :width="HERO_SCENE.width" :height="HERO_SCENE.height" alt="" decoding="async" @error="nightFailed = true"></picture>
-      <HeroExterior :paused="effectsPaused" />
+      <HeroExterior v-if="!isGoldenHour" :paused="effectsPaused" />
       <ChristmasTree :paused="effectsPaused" />
       <div class="hero-scene__clock"><HeroClock /></div>
       <div class="hero-scene__monitors"><HeroMonitorAnimations :paused="effectsPaused" /></div>
