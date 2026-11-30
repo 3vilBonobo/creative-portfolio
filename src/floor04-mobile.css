@@ -35,14 +35,17 @@ body:has(.app-shell[data-active-floor="office"] .hero--phone) { min-width: 0; }
 .mobile-office-background { max-width: 40rem; font-size: .9rem; line-height: 1.7; color: #cbc7be; }
 .mobile-studio-enter { position: absolute; z-index: 5; top: max(.65rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; padding: .6rem .8rem; border: 1px solid #7ce7ed80; background: #071013d9; color: #a8f5f4; font: .7rem/1.4 "IBM Plex Mono", monospace; cursor: pointer; backdrop-filter: blur(8px); }
 .mobile-studio-enter:focus-visible, .mobile-studio-return:focus-visible, .mobile-studio-fit:focus-visible { outline: 2px solid #afffff; outline-offset: 3px; }
-.mobile-studio-tools { position: relative; padding: 0 max(1.25rem, env(safe-area-inset-right)) 2rem max(1.25rem, env(safe-area-inset-left)); }
-.mobile-studio-discoveries { border-block: 1px solid var(--line); }
-.mobile-studio-discoveries summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: .65rem 0; list-style: none; cursor: pointer; color: #eee9e0; font: 500 .8rem/1.5 "IBM Plex Mono", monospace; }
+.mobile-studio-tools { position: relative; padding: .75rem max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left)); }
+.mobile-studio-discoveries { border: 1px solid #7ce7ed75; background: linear-gradient(100deg, #112224, #101919); box-shadow: inset 0 1px #c6ffff1c, 0 .5rem 1.5rem #0005; }
+.mobile-studio-discoveries summary { display: flex; justify-content: space-between; align-items: center; min-height: 58px; padding: .65rem .8rem; list-style: none; cursor: pointer; color: #eee9e0; font: 500 .8rem/1.5 "IBM Plex Mono", monospace; }
 .mobile-studio-discoveries summary::-webkit-details-marker { display: none; }
 .mobile-studio-discoveries summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.mobile-studio-discoveries summary > span:first-child { display: grid; gap: .1rem; }
+.mobile-studio-discoveries summary b { color: #c7ffff; font-size: .82rem; }
+.mobile-studio-discoveries summary small { color: #bac8c3; font-size: .61rem; }
 .mobile-studio-discoveries summary span { color: var(--cyan); }
-.mobile-studio-discoveries[open] summary span { transform: rotate(45deg); }
-.mobile-studio-discoveries__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding-block: .25rem 1rem; }
+.mobile-studio-discoveries[open] summary > span:last-child { transform: rotate(45deg); }
+.mobile-studio-discoveries__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .25rem .8rem .8rem; }
 .mobile-studio-discoveries button { display: flex; justify-content: space-between; align-items: center; gap: .4rem; min-height: 44px; padding: .7rem; border: 1px solid var(--line); background: #19201f; color: #eee9e0; font: .75rem/1.5 "IBM Plex Mono", monospace; cursor: pointer; }
 .mobile-studio-discoveries button span { color: var(--cyan); }
 .site-header.site-header--office-phone { padding: max(.3rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) .3rem max(1.25rem, env(safe-area-inset-left)); min-height: 3.5rem; gap: .5rem; background: #0d1112f5; }

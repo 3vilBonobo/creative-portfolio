@@ -163,17 +163,13 @@ onBeforeUnmount(() => {
       </div>
       <button v-if="landscape && !immersive" class="mobile-studio-enter" type="button" @click.stop="enterStudio">Explore studio <span aria-hidden="true">↗</span></button>
     </div>
-    <div v-if="phone" class="mobile-office-copy" :inert="immersive || landscape">
-      <h1 id="mobile-hero-title"><span>Irinella Boutsika</span>Frontend developer.</h1>
-      <p class="mobile-office-lede">Projects, interactive scenes and hidden Easter eggs.</p>
-    </div>
     <div v-if="phone" class="mobile-studio-tools">
       <div v-if="immersive" class="mobile-studio-toolbar">
         <button class="mobile-studio-return" type="button" aria-label="Return to portfolio" @click.stop="exitStudio">← Portfolio</button>
         <button class="mobile-studio-fit" type="button" :aria-pressed="studioContained" @click.stop="studioContained = !studioContained">{{ studioContained ? 'Fill the screen' : 'View entire studio' }}</button>
       </div>
       <details v-if="portrait" class="mobile-studio-discoveries" @click.stop>
-        <summary>Explore Studio <span aria-hidden="true">+</span></summary>
+        <summary><span><b>Explore Studio</b><small>Interactive details, puzzles and radio</small></span><span aria-hidden="true">+</span></summary>
         <div class="mobile-studio-discoveries__actions">
           <button type="button" @click="discover('telescope', $event)">Telescope <span aria-hidden="true">↗</span></button>
           <button type="button" @click="discover('aquarium', $event)">Aquarium <span aria-hidden="true">↗</span></button>
@@ -184,6 +180,10 @@ onBeforeUnmount(() => {
           <button type="button" aria-haspopup="dialog" @click="radio.show">Athens radio <span aria-hidden="true">↗</span></button>
         </div>
       </details>
+    </div>
+    <div v-if="phone" class="mobile-office-copy" :inert="immersive || landscape">
+      <h1 id="mobile-hero-title"><span>Irinella Boutsika</span>Frontend developer.</h1>
+      <p class="mobile-office-lede">Projects, interactive scenes and hidden Easter eggs.</p>
     </div>
     <dialog ref="orientationDialog" class="mobile-orientation-dialog" aria-labelledby="mobile-orientation-title" aria-describedby="mobile-orientation-copy" @cancel.prevent="browseFloors">
       <p class="mobile-orientation-dialog__eyebrow">IMMERSIVE PORTFOLIO</p>

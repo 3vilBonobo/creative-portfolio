@@ -22,7 +22,7 @@ const base = assetUrl("/hero/loft-mobile-v1/");
       <ChristmasTree portrait />
     </div>
     <button type="button" :aria-expanded="expanded" @click.stop="expanded = !expanded">
-      {{ expanded ? 'Frame the studio' : 'View full artwork' }} <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
+      {{ expanded ? 'Frame artwork' : 'Show full artwork' }} <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
     </button>
   </figure>
 </template>

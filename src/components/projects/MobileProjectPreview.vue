@@ -81,20 +81,20 @@ function emitDetails(trigger: HTMLElement) {
     tabindex="0"
     @click="openPreview"
     @keydown.enter.self.prevent="$emit('details', project, $event.currentTarget as HTMLElement)">
-    <span class="mobile-project-preview__image">
+    <div class="mobile-project-preview__image">
       <img
         v-if="image.src"
         :src="imageUrl"
         :srcset="imageSrcSet"
-        sizes="104px"
+        sizes="100vw"
         :width="image.width"
         :height="image.height"
         alt=""
         loading="lazy"
         :style="{ objectPosition: project.cover?.objectPosition }" />
       <span v-else aria-hidden="true">&lt;/&gt;</span>
-    </span>
-    <span class="mobile-project-preview__copy">
+    </div>
+    <div class="mobile-project-preview__copy">
       <strong :id="`mobile-project-title-${project.id}`">{{ project.title }}</strong>
       <span>{{ project.categoryLabel ?? project.displayTitle }}</span>
       <span class="mobile-project-preview__summary">{{ project.cardDescription ?? project.shortDescription }}</span>
@@ -107,21 +107,21 @@ function emitDetails(trigger: HTMLElement) {
         <a v-if="project.liveUrl" :href="project.liveUrl" target="_blank" rel="noreferrer">{{ liveActionLabel }}</a>
         <a v-if="project.repositoryUrl" :href="project.repositoryUrl" target="_blank" rel="noreferrer">Code</a>
       </span>
-    </span>
-    <span class="mobile-project-preview__arrow" aria-hidden="true">›</span>
+    </div>
+    <span class="mobile-project-preview__arrow" aria-hidden="true">↗</span>
   </article>
 </template>
 
 <style scoped>
 .mobile-project-preview {
+  position: relative;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 12px;
-  gap: min(0.6rem, 10px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   width: 100%;
   height: 100%;
-  min-height: 76px;
-  padding: min(0.4rem, 8px);
+  min-height: 0;
+  padding: 0;
   border: 1px solid var(--project-border);
   background: #10181de8;
   color: #f1e9dc;
@@ -131,8 +131,8 @@ function emitDetails(trigger: HTMLElement) {
 .mobile-project-preview__image {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
-  padding: 0.25rem;
+  aspect-ratio: 16 / 9;
+  padding: 0.45rem;
   overflow: hidden;
   border: 1px solid #ffffff16;
   background: #202d31;
@@ -146,8 +146,9 @@ function emitDetails(trigger: HTMLElement) {
 }
 .mobile-project-preview__copy {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.4rem;
   min-width: 0;
+  padding: .75rem;
   overflow-wrap: anywhere;
 }
 .mobile-project-preview__copy strong {
@@ -198,8 +199,17 @@ function emitDetails(trigger: HTMLElement) {
   text-decoration: none;
 }
 .mobile-project-preview__arrow {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--project-border);
+  background: #0c1518e8;
   color: var(--projects-amber, #dea044);
-  font-size: 24px;
+  font-size: 1rem;
   line-height: 1;
 }
 .mobile-project-preview:hover {
@@ -305,30 +315,9 @@ function emitDetails(trigger: HTMLElement) {
   }
 }
 @media (max-width: 340px) {
-  .mobile-project-preview {
-    grid-template-columns: 72px minmax(0, 1fr) 10px;
-    gap: 0.5rem;
-  }
   .mobile-project-feature__badge,
   .mobile-project-feature__status {
     font-size: 0.55rem;
-  }
-}
-/* em follows the user's text size: retain horizontal rows at normal phone
-   widths and let enlarged text use the full row instead of splitting words. */
-@container (max-width: 15em) {
-  .mobile-project-preview {
-    grid-template-columns: minmax(0, 1fr) 12px;
-  }
-  .mobile-project-preview__image {
-    grid-column: 1 / -1;
-    width: 104px;
-  }
-  .mobile-project-preview__copy {
-    grid-column: 1;
-  }
-  .mobile-project-preview__arrow {
-    grid-column: 2;
   }
 }
 </style>
