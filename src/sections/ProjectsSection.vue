@@ -6,6 +6,7 @@ import { usePhoneLayout } from "../composables/usePhoneLayout";
 import { categoryProjects, projectDisclosure, type CatalogueCategory } from "../services/projectCatalogue";
 import "../floor02-mobile.css";
 import ProjectsEnvironment from "../components/projects/ProjectsEnvironment.vue";
+import { assetUrl } from "../services/assetUrl";
 import { projects } from "../data/projects";
 import type { Project } from "../types/content";
 import { FLOOR } from "../config/floors";
@@ -89,6 +90,13 @@ const projectPreviews = computed(() => selectedProject.value
   ? [selectedProject.value.preview, ...(selectedProject.value.additionalPreviews ?? [])].filter(preview => preview.src)
   : []);
 const hasPreviewGallery = computed(() => projectPreviews.value.length > 1);
+function previewUrl(path?: string) { return path ? assetUrl(path) : undefined; }
+function previewSrcSet(srcSet?: string) {
+  return srcSet?.split(",").map(source => {
+    const [url, descriptor] = source.trim().split(/\s+/, 2);
+    return `${assetUrl(url ?? "")}${descriptor ? ` ${descriptor}` : ""}`;
+  }).join(", ");
+}
 const creativeProjects = computed(() => categoryProjects(projects, "creative", featuredProject.value?.id));
 const professionalProjects = computed(() => categoryProjects(projects, "professional", featuredProject.value?.id));
 const creativeDisclosure = computed(() => projectDisclosure(creativeProjects.value, expanded.value.creative, rowSize.value));
@@ -218,7 +226,7 @@ function onBackdropClick(event: MouseEvent) { if (event.target === detailDialog.
         <div class="project-dialog__preview" :class="{ 'project-dialog__preview--gallery': hasPreviewGallery }" role="region" aria-label="Project image previews" tabindex="0">
           <div class="project-dialog__preview-track">
             <figure v-for="(preview, index) in projectPreviews" :key="preview.src ?? index" class="project-dialog__slide">
-              <img v-if="preview.src" :src="preview.src" :srcset="preview.srcSet" sizes="(max-width: 760px) 90vw, 42vw" :width="preview.width" :height="preview.height" :alt="preview.alt" :loading="index === 0 ? 'eager' : 'lazy'" />
+              <img v-if="preview.src" :src="previewUrl(preview.src)" :srcset="previewSrcSet(preview.srcSet)" sizes="(max-width: 760px) 90vw, 42vw" :width="preview.width" :height="preview.height" :alt="preview.alt" :loading="index === 0 ? 'eager' : 'lazy'" />
               <figcaption>{{ preview.source }}</figcaption>
             </figure>
             <div v-if="!selectedProject.preview.src" class="source-preview" role="img" :aria-label="selectedProject.preview.alt"><span>Source project</span><strong>{{ selectedProject.title }}</strong></div>

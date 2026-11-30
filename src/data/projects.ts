@@ -324,11 +324,11 @@ export const projects: Project[] = [
     featured: true,
     category: "creative",
     preview: {
-      src: "/projects/human-residue.webp",
-      width: 1440,
+      src: "/projects/human-residue-landing.png",
+      width: 1547,
       height: 900,
-      alt: "Human Residue showing a generated speculative organism in an interactive dark interface",
-      source: "Human Residue interactive artwork",
+      alt: "Human Residue landing page with the prologue text and an abstract specimen illustration",
+      source: "Human Residue interactive artwork landing page",
       kind: "browser",
     },
     cardDescription:
