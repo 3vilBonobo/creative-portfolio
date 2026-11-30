@@ -25,7 +25,7 @@ function updateClearance() {
   const mobile = window.matchMedia("(max-width: 620px)").matches;
   const sourceWidth = mobile ? 768 : 1370;
   // Conservative top of the complete fixture housing in the unchanged v004 canvases.
-  const fixtureTop = (mobile ? 68 : 110) * element.clientWidth / sourceWidth;
+  const fixtureTop = ((mobile ? 68 : 110) * element.clientWidth) / sourceWidth;
   topOffset.value = Math.max(mobile ? 82 : 0, Math.ceil(headerBottom + 12 - anchorGap - fixtureTop));
 }
 
@@ -36,8 +36,13 @@ onMounted(() => {
   if (header) observer.observe(header);
   updateClearance();
   lamp = createProjectsLamp(
-    (value) => { lampIntensity.value = value; },
-    { schedule: (callback, delay) => window.setTimeout(callback, delay), cancel: (handle) => window.clearTimeout(handle) },
+    (value) => {
+      lampIntensity.value = value;
+    },
+    {
+      schedule: (callback, delay) => window.setTimeout(callback, delay),
+      cancel: (handle) => window.clearTimeout(handle),
+    },
   );
   motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   motionPreference.addEventListener("change", updateLampActivity);
@@ -59,7 +64,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="scene" class="projects-environment" :style="{ '--projects-scene-offset': `${topOffset}px`, '--projects-lamp-intensity': lampIntensity }" aria-hidden="true">
+  <div
+    ref="scene"
+    class="projects-environment"
+    :style="{ '--projects-scene-offset': `${topOffset}px`, '--projects-lamp-intensity': lampIntensity }"
+    aria-hidden="true">
     <div class="projects-environment__continuation"></div>
     <div class="projects-environment__plate">
       <div class="projects-environment__spill"></div>
@@ -83,7 +92,8 @@ onBeforeUnmount(() => {
   z-index: 1;
   inset: var(--projects-scene-offset, 0px) 0 auto;
   aspect-ratio: 1370 / 1148;
-  background: url('/environments/floor-02-projects/floor-02-projects-wall-base-desktop.webp') center top / 100% 100% no-repeat;
+  background: url("/environments/floor-02-projects/floor-02-projects-wall-base-desktop.webp") center top / 100% 100%
+    no-repeat;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 110px), transparent);
 }
 .projects-environment__spill,
@@ -97,17 +107,18 @@ onBeforeUnmount(() => {
 }
 .projects-environment__spill {
   z-index: 1;
-  background-image: url('/environments/floor-02-projects/floor-02-projects-light-01-spill-desktop.png');
+  background-image: url("/environments/floor-02-projects/floor-02-projects-light-01-spill-desktop.png");
 }
 .projects-environment__emission {
   z-index: 2;
-  background-image: url('/environments/floor-02-projects/floor-02-projects-light-01-emission-desktop.png');
+  background-image: url("/environments/floor-02-projects/floor-02-projects-light-01-emission-desktop.png");
 }
 .projects-environment__continuation {
   position: absolute;
   z-index: 0;
   inset: calc(var(--projects-scene-offset, 0px) + 100cqw * 1148 / 1370 - 110px) 0 0;
-  background: url('/environments/floor-02-projects/floor-02-projects-wall-continuation-desktop.webp') center top / 100% auto repeat-y;
+  background: url("/environments/floor-02-projects/floor-02-projects-wall-continuation-desktop.webp") center top / 100%
+    auto repeat-y;
 }
 @media (min-width: 1101px) {
   .projects-environment {
@@ -126,17 +137,17 @@ onBeforeUnmount(() => {
 @media (max-width: 620px) {
   .projects-environment__plate {
     aspect-ratio: 768 / 2048;
-    background-image: url('/environments/floor-02-projects/floor-02-projects-wall-base-mobile.webp');
+    background-image: url("/environments/floor-02-projects/floor-02-projects-wall-base-mobile.webp");
   }
   .projects-environment__spill {
-    background-image: url('/environments/floor-02-projects/floor-02-projects-light-01-spill-mobile.png');
+    background-image: url("/environments/floor-02-projects/floor-02-projects-light-01-spill-mobile.png");
   }
   .projects-environment__emission {
-    background-image: url('/environments/floor-02-projects/floor-02-projects-light-01-emission-mobile.png');
+    background-image: url("/environments/floor-02-projects/floor-02-projects-light-01-emission-mobile.png");
   }
   .projects-environment__continuation {
     top: calc(var(--projects-scene-offset, 0px) + 100cqw * 2048 / 768 - 110px);
-    background-image: url('/environments/floor-02-projects/floor-02-projects-wall-continuation-mobile.webp');
+    background-image: url("/environments/floor-02-projects/floor-02-projects-wall-continuation-mobile.webp");
   }
 }
 </style>
