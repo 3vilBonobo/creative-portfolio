@@ -33,7 +33,7 @@ const MIN_ZOOM = 1.12;
 const MAX_ZOOM = 6;
 const IMAGE_OVERSCAN_X = 1.8;
 const IMAGE_OVERSCAN_Y = 1.2;
-const ASSET_ROOT = "/hero/telescope";
+const ASSET_ROOT = `${import.meta.env.BASE_URL}hero/telescope`;
 
 const discoveries: Discovery[] = [
   {

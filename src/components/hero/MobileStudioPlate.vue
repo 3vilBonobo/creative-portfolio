@@ -6,7 +6,9 @@ import ChristmasTree from "./ChristmasTree.vue";
 const { state } = useEnvironment();
 const expanded = defineModel<boolean>("expanded", { default: false });
 const variant = computed(() => ["night", "dusk"].includes(state.value.timePhase) ? "night" : "day");
-const base = "/hero/loft-mobile-v1/";
+import { assetUrl } from "../../services/assetUrl";
+
+const base = assetUrl("/hero/loft-mobile-v1/");
 </script>
 
 <template>

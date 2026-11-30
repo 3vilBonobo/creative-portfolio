@@ -1,5 +1,6 @@
 import type { TimePhase } from "../types/environment";
 import { HERO_SCENE } from "./heroScene";
+import { assetUrl } from "../services/assetUrl";
 
 export const HERO_LAYER_IDS = ["sky", "distantTerrain", "acropolis", "backgroundCity", "nearBuildings", "exteriorAtmosphere", "exteriorPrecipitation", "windowGlass", "windowFrame", "officeShell", "workstationForeground", "interiorLighting"] as const;
 export type HeroLayerId = (typeof HERO_LAYER_IDS)[number];
@@ -19,7 +20,7 @@ export interface HeroLayerDefinition {
   prototype: boolean;
 }
 
-const pathFor = (name: string, phase?: TimePhase) => `/hero/layers/${name}${phase ? `-${phase}` : ""}.webp`;
+const pathFor = (name: string, phase?: TimePhase) => assetUrl(`/hero/layers/${name}${phase ? `-${phase}` : ""}.webp`);
 
 export function getHeroLayers(phase: TimePhase): readonly HeroLayerDefinition[] {
   return [

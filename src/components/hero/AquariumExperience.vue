@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import * as THREE from "three";
+import { assetUrl } from "../../services/assetUrl";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -47,8 +48,8 @@ function createAquarium(host: HTMLElement) {
   const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(12.08, 7.08, 7.08)), new THREE.LineBasicMaterial({ color: 0xb6fff0, transparent: true, opacity: .28 })); rim.position.y = 3.45; scene.add(rim);
 
   const textureLoader = new THREE.TextureLoader();
-  const soilMap = textureLoader.load("/hero/aquarium/textures/soil.jpg");
-  const mossMap = textureLoader.load("/hero/aquarium/textures/moss.jpg");
+  const soilMap = textureLoader.load(assetUrl("/hero/aquarium/textures/soil.jpg"));
+  const mossMap = textureLoader.load(assetUrl("/hero/aquarium/textures/moss.jpg"));
   for (const texture of [soilMap, mossMap]) { texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(4.5, 2.8); texture.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
   const soil = new THREE.Mesh(new THREE.BoxGeometry(11.45, .38, 6.35), new THREE.MeshStandardMaterial({ map: soilMap, color: 0x665846, roughness: .98 }));
   soil.position.y = .08; scene.add(soil);
@@ -61,7 +62,7 @@ function createAquarium(host: HTMLElement) {
   let plantTemplate: THREE.Group | undefined;
   let disposed = false;
   const loader = new GLTFLoader();
-  loader.load("/hero/aquarium/aquascape.glb", ({ scene: aquascape }) => {
+  loader.load(assetUrl("/hero/aquarium/aquascape.glb"), ({ scene: aquascape }) => {
     if (disposed) return;
     aquascape.name = "Blender aquascape";
     aquascape.traverse((child) => {
@@ -73,8 +74,8 @@ function createAquarium(host: HTMLElement) {
     });
     scene.add(aquascape); status.value = "The aquascape is alive — tap the water to feed";
   }, undefined, () => { status.value = "The aquascape could not be loaded"; });
-  loader.load("/hero/aquarium/small-plant.glb", ({ scene: model }) => { plantTemplate = model; });
-  loader.load("/hero/aquarium/small-fish.glb", ({ scene: model }) => {
+  loader.load(assetUrl("/hero/aquarium/small-plant.glb"), ({ scene: model }) => { plantTemplate = model; });
+  loader.load(assetUrl("/hero/aquarium/small-fish.glb"), ({ scene: model }) => {
     if (disposed) return;
     for (let index = 0; index < 18; index++) {
       const fish = model.clone(true);

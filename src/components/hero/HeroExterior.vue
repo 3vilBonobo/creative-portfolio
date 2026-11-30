@@ -5,6 +5,7 @@ import { EXTERIOR_SKY, getHeroExterior } from "../../services/heroExterior";
 import WeatherEffects from "../environment/WeatherEffects.vue";
 import MoonSky from "../environment/MoonSky.vue";
 import AcropolisLightBeams from "./AcropolisLightBeams.vue";
+import { assetUrl } from "../../services/assetUrl";
 
 const props = defineProps<{ portrait?: boolean; paused?: boolean }>();
 const root = ref<SVGSVGElement>();
@@ -54,7 +55,7 @@ const views = ["sunny", "cloudy", "sunset", "dusk", "night"] as const;
     </defs>
     <g :clip-path="`url(#${id}-window)`">
       <svg v-bind="frame" viewBox="0 0 1966 800" preserveAspectRatio="none" class="hero-exterior__photo-space">
-        <image v-for="variant in views" :key="variant" :href="`/hero/exterior/${variant}.jpg`" width="1966" height="800" :transform="variant === 'cloudy' ? 'translate(-6 -48) scale(1.04)' : undefined" preserveAspectRatio="none" :opacity="view === variant ? 1 : 0" class="hero-exterior__photo" />
+        <image v-for="variant in views" :key="variant" :href="assetUrl(`/hero/exterior/${variant}.jpg`)" width="1966" height="800" :transform="variant === 'cloudy' ? 'translate(-6 -48) scale(1.04)' : undefined" preserveAspectRatio="none" :opacity="view === variant ? 1 : 0" class="hero-exterior__photo" />
         <g :clip-path="`url(#${id}-sky)`">
           <foreignObject width="1966" height="800">
             <div xmlns="http://www.w3.org/1999/xhtml" class="hero-exterior__effects" :data-phase="state.timePhase">
