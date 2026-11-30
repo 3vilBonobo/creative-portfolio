@@ -6,6 +6,7 @@ import { aboutContent, aboutProfile } from "../data/about";
 import { usePhoneLayout } from "../composables/usePhoneLayout";
 import { useEnvironment } from "../composables/useEnvironment";
 import { FLOOR } from "../config/floors";
+import { assetUrl } from "../services/assetUrl";
 import geometry from "../../public/environments/floor-03-about-corridor/v003/geometry.json";
 import desktopGeometry from "../../public/environments/floor-03-about-corridor/v004/geometry.json";
 
@@ -24,7 +25,7 @@ function currentProfile(): Profile {
 const profile = ref<Profile>(currentProfile());
 const sceneWidth = ref(0);
 const artwork = computed(() => profile.value === "desktop" ? desktopGeometry : geometry.profiles[profile.value]);
-const assetRoot = computed(() => `/environments/floor-03-about-corridor/${profile.value === "desktop" ? "v004" : "v003"}/`);
+const assetRoot = computed(() => assetUrl(`/environments/floor-03-about-corridor/${profile.value === "desktop" ? "v004" : "v003"}/`));
 const apertureUrl = computed(() => `${assetRoot.value}floor-03-about-corridor-portrait-aperture-${profile.value}.svg`);
 const sceneStyle = computed(() => ({
   "--about-scene-width": `${sceneWidth.value}px`,

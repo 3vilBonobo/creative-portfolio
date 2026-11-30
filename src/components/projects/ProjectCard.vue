@@ -2,9 +2,15 @@
 import { computed } from "vue";
 import type { Project } from "../../types/content";
 import { projectBorderColor } from "../../data/projectBorders";
+import { assetUrl } from "../../services/assetUrl";
 const props = withDefaults(defineProps<{ project: Project; featured?: boolean }>(), { featured: false });
 const emit = defineEmits<{ details: [project: Project, trigger: HTMLElement] }>();
 const image = computed(() => props.project.cover ?? props.project.preview);
+const imageUrl = computed(() => image.value.src ? assetUrl(image.value.src) : "");
+const imageSrcSet = computed(() => image.value.srcSet?.split(",").map(source => {
+  const [url, descriptor] = source.trim().split(/\s+/, 2);
+  return `${assetUrl(url ?? "")}${descriptor ? ` ${descriptor}` : ""}`;
+}).join(", "));
 const liveActionLabel = computed(() =>
   props.project.liveLabel?.toLowerCase().includes("website") ? "Visit Website" : "Live Demo",
 );
@@ -36,11 +42,11 @@ function openDetails(event: MouseEvent) {
     <div class="work-panel__media">
       <img
         v-if="image.src"
-        :src="image.src"
+        :src="imageUrl"
         :width="image.width"
         :height="image.height"
         :alt="image.alt"
-        :srcset="image.srcSet"
+        :srcset="imageSrcSet"
         :sizes="
           featured
             ? '(min-width: 1400px) 45vw, (min-width: 981px) 50vw, 100vw'

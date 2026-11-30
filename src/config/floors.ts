@@ -20,8 +20,9 @@ export const FLOOR_TRANSITIONS = [
   from,
   to,
   variant,
-  artwork: `/environments/transitions/transition-${from.number}-to-${to.number}-universal.webp`,
+  artwork: assetUrl(`/environments/transitions/transition-${from.number}-to-${to.number}-universal.webp`),
   light,
 }));
 
 export type FloorTransition = (typeof FLOOR_TRANSITIONS)[number];
+import { assetUrl } from "../services/assetUrl";

@@ -2,10 +2,16 @@
 import { computed } from "vue";
 import type { Project } from "../../types/content";
 import { projectBorderColor } from "../../data/projectBorders";
+import { assetUrl } from "../../services/assetUrl";
 
 const props = defineProps<{ project: Project; featured?: boolean }>();
 const emit = defineEmits<{ details: [project: Project, trigger: HTMLElement] }>();
 const image = computed(() => props.project.cover ?? props.project.preview);
+const imageUrl = computed(() => image.value.src ? assetUrl(image.value.src) : "");
+const imageSrcSet = computed(() => image.value.srcSet?.split(",").map(source => {
+  const [url, descriptor] = source.trim().split(/\s+/, 2);
+  return `${assetUrl(url ?? "")}${descriptor ? ` ${descriptor}` : ""}`;
+}).join(", "));
 const disclosure = computed(
   () =>
     props.project.cover?.label ?? (props.project.preview.kind === "mockup" ? "Illustrative interface concept" : null),
@@ -37,8 +43,8 @@ function emitDetails(trigger: HTMLElement) {
     <div class="mobile-project-feature__art">
       <img
         v-if="image.src"
-        :src="image.src"
-        :srcset="image.srcSet"
+        :src="imageUrl"
+        :srcset="imageSrcSet"
         sizes="(orientation: landscape) 40vw, 100vw"
         :width="image.width"
         :height="image.height"
@@ -78,8 +84,8 @@ function emitDetails(trigger: HTMLElement) {
     <span class="mobile-project-preview__image">
       <img
         v-if="image.src"
-        :src="image.src"
-        :srcset="image.srcSet"
+        :src="imageUrl"
+        :srcset="imageSrcSet"
         sizes="104px"
         :width="image.width"
         :height="image.height"

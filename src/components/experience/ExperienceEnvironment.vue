@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createExperienceLamp } from "../../services/experienceLamp";
 import { experienceManualLights, experienceWallPreview, experienceCeilingPreview } from "../../composables/useExperienceLightPreview";
 import profiles from "../../config/experienceEnvironment.json";
+import { assetUrl } from "../../services/assetUrl";
 
 type Profile = keyof typeof profiles;
 const props = defineProps<{ phoneLandscape?: boolean }>();
@@ -14,7 +15,7 @@ const failed = ref(false);
 const topOffset = ref(0);
 const ready = ref(false);
 const source = computed(() => profiles[profile.value]);
-const asset = (name: string) => `/environments/floor-01-experience/${name}`;
+const asset = (name: string) => assetUrl(`/environments/floor-01-experience/${name}`);
 const plateStyle = computed(() => ({
   aspectRatio: `${source.value.dimensions[0]} / ${source.value.dimensions[1]}`,
   "--experience-wall-intensity": import.meta.env.DEV && experienceManualLights.value && loaded.value && !failed.value ? experienceWallPreview.value : wallIntensity.value,

@@ -7,6 +7,7 @@ import { useEnvironment } from "../composables/useEnvironment";
 import { usePhoneLayout } from "../composables/usePhoneLayout";
 import { FLOOR } from "../config/floors";
 import { contactTopProjection } from "../services/contactScreenProjection";
+import { assetUrl } from "../services/assetUrl";
 
 const { state, previewIntensity } = useEnvironment();
 const { phone, portrait, landscape } = usePhoneLayout();
@@ -18,7 +19,7 @@ const inView = ref(false);
 const hidden = ref(document.hidden);
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reduced = ref(motion.matches);
-const root = "/environments/floor-00-contact/";
+const root = assetUrl("/environments/floor-00-contact/");
 // Dawn/day/golden hour retain daylight; dusk/night use the night artwork.
 const lighting = computed(() => ["dusk", "night"].includes(state.value.timePhase) ? "night" : "day");
 const paused = computed(() => hidden.value || !inView.value || reduced.value);
