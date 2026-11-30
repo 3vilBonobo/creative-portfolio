@@ -187,12 +187,12 @@ onBeforeUnmount(() => {
     </div>
     <dialog ref="orientationDialog" class="mobile-orientation-dialog" aria-labelledby="mobile-orientation-title" aria-describedby="mobile-orientation-copy" @cancel.prevent="browseFloors">
       <p class="mobile-orientation-dialog__eyebrow">IMMERSIVE PORTFOLIO</p>
-      <h2 id="mobile-orientation-title">{{ landscape ? 'Explore the studio' : 'Turn your phone sideways' }}</h2>
-      <p id="mobile-orientation-copy">The interactive studio is best experienced sideways or on a desktop. Portrait browsing still works, and you can change orientation any time.</p>
+      <h2 id="mobile-orientation-title">{{ landscape ? 'Explore the studio' : 'Made for a bigger screen' }}</h2>
+      <p id="mobile-orientation-copy">For the most immersive experience, explore the studio on desktop. You can still browse the full portfolio on your phone, or try the landscape studio if you prefer.</p>
       <div class="mobile-orientation-dialog__actions">
-        <button v-if="portrait" type="button" class="mobile-orientation-dialog__primary" autofocus @click="continuePortrait">Continue in portrait</button>
+        <button v-if="portrait" type="button" class="mobile-orientation-dialog__primary" autofocus @click="continuePortrait">Browse on mobile</button>
         <button v-else type="button" class="mobile-orientation-dialog__primary" autofocus @click="chooseImmersive">Enter interactive studio</button>
-        <button v-if="portrait" type="button" class="mobile-orientation-dialog__secondary" @click="chooseLandscape">I’ll rotate my phone</button>
+        <button v-if="portrait" type="button" class="mobile-orientation-dialog__secondary" @click="chooseLandscape">Try landscape studio</button>
         <button v-else type="button" class="mobile-orientation-dialog__secondary" @click="browseFloors">Browse the floors</button>
       </div>
     </dialog>

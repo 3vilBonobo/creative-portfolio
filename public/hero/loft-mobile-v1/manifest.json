@@ -18,7 +18,7 @@
   "masks": {
     "sky": "sky-mask.svg",
     "weather": "weather-mask.svg",
-    "status": "conservative draft; inspect both states before enabling"
+    "status": "enabled for portrait weather; inspect both lighting states when updating artwork"
   },
   "hotspots": [
     {

@@ -12,7 +12,7 @@ const base = assetUrl("/hero/loft-mobile-v1/");
 </script>
 
 <template>
-  <figure class="mobile-studio-plate" :class="{ 'mobile-studio-plate--full': expanded }">
+  <figure class="mobile-studio-plate" :class="{ 'mobile-studio-plate--full': expanded }" :data-phase="state.timePhase">
     <div class="mobile-studio-plate__art">
       <img :src="`${base}${variant}-941.webp`"
         :srcset="`${base}${variant}-720.webp 720w, ${base}${variant}-941.webp 941w`"
@@ -31,6 +31,9 @@ const base = assetUrl("/hero/loft-mobile-v1/");
 .mobile-studio-plate { position: relative; margin: 0; width: 100%; height: min(38svh, 18rem); min-height: 12rem; overflow: hidden; }
 .mobile-studio-plate__art { position: relative; top: 44%; transform: translateY(-44%); width: 100%; aspect-ratio: 941 / 1672; }
 .mobile-studio-plate img { display: block; width: 100%; height: auto; aspect-ratio: 941 / 1672; }
+.mobile-studio-plate[data-phase="dawn"] img { filter: brightness(1.04) saturate(.94); }
+.mobile-studio-plate[data-phase="goldenHour"] img { filter: sepia(.06) saturate(1.08); }
+.mobile-studio-plate[data-phase="dusk"] img { filter: brightness(.84) saturate(.9); }
 .mobile-studio-plate--full { height: auto; }
 .mobile-studio-plate--full .mobile-studio-plate__art { top: auto; transform: none; }
 .mobile-studio-plate--full img { height: auto; }
