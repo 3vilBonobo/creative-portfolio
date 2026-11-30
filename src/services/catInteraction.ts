@@ -1,4 +1,5 @@
 import type { CatPose } from '../config/heroCat';
+import { assetUrl } from './assetUrl';
 export type CatReaction = 'idle' | 'meow' | 'purr' | 'annoyed';
 export const CAT_CALM_DELAY_MS = 12_000;
 export const CAT_PET_WINDOW_MS = 8_000;
@@ -26,18 +27,18 @@ export function createCatMood() {
 export interface CatClip { src: string; offset: number; duration: number }
 export const CAT_CLIPS: Record<Exclude<CatReaction, 'idle'>, readonly CatClip[]> = {
   meow: [
-    { src: '/audio/cat/meow-silas.ogg', offset: 0, duration: .8 },
-    { src: '/audio/cat/meow-pleading.oga', offset: 0, duration: 1.6 },
+    { src: assetUrl('/audio/cat/meow-silas.ogg'), offset: 0, duration: .8 },
+    { src: assetUrl('/audio/cat/meow-pleading.oga'), offset: 0, duration: 1.6 },
   ],
   purr: [
-    { src: '/audio/cat/purr-whiskers.ogg', offset: 1, duration: 4 },
-    { src: '/audio/cat/purr-hull.ogg', offset: 8, duration: 4 },
-    { src: '/audio/cat/purr-whiskers.ogg', offset: 6, duration: 4 },
-    { src: '/audio/cat/purr-hull.ogg', offset: 25, duration: 4 },
+    { src: assetUrl('/audio/cat/purr-whiskers.ogg'), offset: 1, duration: 4 },
+    { src: assetUrl('/audio/cat/purr-hull.ogg'), offset: 8, duration: 4 },
+    { src: assetUrl('/audio/cat/purr-whiskers.ogg'), offset: 6, duration: 4 },
+    { src: assetUrl('/audio/cat/purr-hull.ogg'), offset: 25, duration: 4 },
   ],
   annoyed: [
-    { src: '/audio/cat/meow-pleading.oga', offset: 3.5, duration: 1.5 },
-    { src: '/audio/cat/meow-pleading.oga', offset: 9, duration: 2.6 },
+    { src: assetUrl('/audio/cat/meow-pleading.oga'), offset: 3.5, duration: 1.5 },
+    { src: assetUrl('/audio/cat/meow-pleading.oga'), offset: 9, duration: 2.6 },
   ],
 };
 

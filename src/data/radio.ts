@@ -1,4 +1,5 @@
 import type { RadioStation, RadioTrack } from "../types/radio";
+import { assetUrl } from "../services/assetUrl";
 
 // Add a track once here, then place it in any station's ordered playlist below.
 // Sources are URLs relative to public/. Audio is fetched only after Play.
@@ -7,7 +8,7 @@ export const RADIO_TRACKS = {
     id: "and-still-i-call-remastered",
     title: "And still I call (Remix) (Remix) (Remastered)",
     artist: "Irinella",
-    src: "/audio/radio/404-fm/And still I call (Remix) (Remix) (Remastered).mp3",
+    src: assetUrl("/audio/radio/404-fm/And still I call (Remix) (Remix) (Remastered).mp3"),
   },
 } satisfies Record<string, RadioTrack>;
 
