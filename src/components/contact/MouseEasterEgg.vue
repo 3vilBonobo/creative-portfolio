@@ -4,6 +4,7 @@ import { useEnvironment } from "../../composables/useEnvironment";
 import MouseRunner from "./MouseRunner.vue";
 import WeatherEffects from "../environment/WeatherEffects.vue";
 import { MOUSE_VISIT_MS } from "../../services/mouseMotion";
+import { assetUrl } from "../../services/assetUrl";
 
 const { state, previewIntensity } = useEnvironment();
 const host = ref<HTMLElement>();
@@ -15,6 +16,7 @@ const running = ref(false);
 const open = ref(false);
 const imageReady = ref(false);
 const imageFailed = ref(false);
+const officeImage = assetUrl("/contact/mouse/night-office.png");
 const spriteReady = ref(false);
 const hidden = ref(document.hidden);
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,7 +108,7 @@ onBeforeUnmount(() => {
     <dialog ref="room" class="mouse-office" aria-labelledby="mouse-office-title" @cancel.prevent="exit" @close="exit" @click="($event.target === room) && exit()">
       <div v-if="open" class="mouse-office__interior">
         <div class="mouse-office__scene">
-          <img class="mouse-office__image" :class="{ 'mouse-office__image--ready': imageReady }" src="/contact/mouse/night-office.png" alt="A soft brown house mouse works at glowing computer screens in a miniature version of the Athens rooftop office, with a cheese snack and a bottle-cap mug." @load="imageReady = true; imageFailed = false" @error="imageFailed = true" />
+          <img class="mouse-office__image" :class="{ 'mouse-office__image--ready': imageReady }" :src="officeImage" alt="A soft brown house mouse works at glowing computer screens in a miniature version of the Athens rooftop office, with a cheese snack and a bottle-cap mug." @load="imageReady = true; imageFailed = false" @error="imageFailed = true" />
           <div class="mouse-office__weather-window" :data-weather="state.weatherCondition" aria-hidden="true">
             <div class="mouse-office__weather-grade" />
             <WeatherEffects class="mouse-office__weather-effect" :state="state" :intensity="previewIntensity" :paused="weatherPaused" mode="sky" />
