@@ -6907,8 +6907,8 @@ body.aquarium-is-open {
 }
 .aquarium-app__tank {
   position: relative;
-  width: min(88vw, 92rem);
-  height: min(76vh, 52rem);
+  width: min(97vw, calc((100dvh - clamp(7rem, 19dvh, 11rem)) * 1800 / 806));
+  aspect-ratio: 1800 / 806;
   overflow: hidden;
   border: clamp(0.35rem, 0.7vw, 0.7rem) solid #18221f;
   border-top-color: #71827d;
@@ -6934,7 +6934,41 @@ body.aquarium-is-open {
 .aquarium-app__canvas {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
 }
+.aquarium-app__canvas.is-ready { visibility: visible; }
+.aquarium-app__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.aquarium-app__guidance {
+  position: absolute;
+  z-index: 3;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-inline: 1rem;
+  text-align: center;
+  color: #d9ebe3;
+  font: 400 .65rem "IBM Plex Mono", monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+}
+.aquarium-app__feed {
+  min-height: 2rem;
+  padding: .3rem .85rem;
+  border: 1px solid #52ff9b;
+  background: #062018;
+  color: #dffff0;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.aquarium-app__feed[aria-disabled="true"] { opacity: .58; cursor: default; }
+.aquarium-app__feed:focus-visible { outline: 2px solid #a7fcd0; outline-offset: 3px; }
 .aquarium-app__canvas canvas {
   display: block;
   width: 100%;
@@ -7076,12 +7110,8 @@ body.aquarium-is-open {
   .aquarium-hotspot-map {
     display: none;
   }
-  .aquarium-app__tank {
-    width: 94vw;
-    height: 72vh;
-  }
   .aquarium-app__header h2 {
-    font-size: 3rem;
+    font-size: clamp(1.75rem, 7vw, 3rem);
   }
   .aquarium-app__header small {
     max-width: 12rem;
@@ -7111,6 +7141,7 @@ body.aquarium-is-open {
   .aquarium-hotspot__label,
   .aquarium-reveal-enter-active,
   .aquarium-reveal-leave-active,
+  .aquarium-reveal-enter-active .aquarium-app__tank,
   .aquarium-reveal-enter-active .aquarium-app__canvas {
     transition: none !important;
   }
