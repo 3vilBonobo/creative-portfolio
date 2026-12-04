@@ -10,7 +10,7 @@ import { assetUrl } from "../services/assetUrl";
 import { useUltrawidePreview } from "../composables/useUltrawidePreview";
 import geometry from "../../public/environments/floor-03-about-corridor/v003/geometry.json";
 import desktopGeometry from "../../public/environments/floor-03-about-corridor/v004/geometry.json";
-import ultrawideGeometry from "../../public/ultrawide-preview/assets/floor-03-about-corridor-v004/geometry-ultrawide.json";
+import ultrawideGeometry from "../data/aboutUltrawideGeometry.json";
 
 const root = ref<HTMLElement>();
 const { portrait, landscape, phone } = usePhoneLayout();

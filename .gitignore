@@ -38,3 +38,8 @@ __screenshots__/
 
 # Local source artwork, historical handovers and review evidence
 /local-archive/
+
+# Local authoring, review and handover files
+/aquarium-production/
+/handover/
+/public/ultrawide-preview/
