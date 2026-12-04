@@ -4,9 +4,20 @@ import { createExperienceLamp } from "../../services/experienceLamp";
 import { experienceManualLights, experienceWallPreview, experienceCeilingPreview } from "../../composables/useExperienceLightPreview";
 import profiles from "../../config/experienceEnvironment.json";
 import { assetUrl } from "../../services/assetUrl";
+import { useUltrawidePreview } from "../../composables/useUltrawidePreview";
 
-type Profile = keyof typeof profiles;
+type Profile = keyof typeof profiles | "ultrawide";
+const ultrawideProfile = {
+  dimensions: [2560, 941],
+  passes: [
+    { channel: "wall", kind: "emission", file: "floor-01-experience-wall-emission-ultrawide.png", bounds: [630, 184, 699, 289], canvas: [2560, 941] },
+    { channel: "wall", kind: "spill", file: "floor-01-experience-wall-spill-ultrawide.png", bounds: [541, 129, 784, 935], canvas: [2560, 941] },
+    { channel: "ceiling", kind: "emission", file: "floor-01-experience-ceiling-emission-ultrawide.png", bounds: [1438, 142, 1791, 183], canvas: [2560, 941] },
+    { channel: "ceiling", kind: "spill", file: "floor-01-experience-ceiling-spill-ultrawide.png", bounds: [1450, 16, 1776, 931], canvas: [2560, 941] },
+  ],
+} as const;
 const props = defineProps<{ phoneLandscape?: boolean }>();
+const { ultrawidePreview } = useUltrawidePreview();
 const root = ref<HTMLElement>();
 const profile = ref<Profile>("desktop");
 const wallIntensity = ref(1);
@@ -14,8 +25,10 @@ const loaded = ref(false);
 const failed = ref(false);
 const topOffset = ref(0);
 const ready = ref(false);
-const source = computed(() => profiles[profile.value]);
-const asset = (name: string) => assetUrl(`/environments/floor-01-experience/${name}`);
+const source = computed(() => profile.value === "ultrawide" ? ultrawideProfile : profiles[profile.value]);
+const asset = (name: string) => profile.value === "ultrawide"
+  ? assetUrl(`/ultrawide-preview/assets/floor-01-experience/${name}`)
+  : assetUrl(`/environments/floor-01-experience/${name}`);
 const plateStyle = computed(() => ({
   aspectRatio: `${source.value.dimensions[0]} / ${source.value.dimensions[1]}`,
   "--experience-wall-intensity": import.meta.env.DEV && experienceManualLights.value && loaded.value && !failed.value ? experienceWallPreview.value : wallIntensity.value,
@@ -23,7 +36,9 @@ const plateStyle = computed(() => ({
   "--experience-plate-offset": `${topOffset.value}px`,
 }));
 const base = computed(() => asset(`floor-01-experience-wall-base-${profile.value}.webp`));
-const continuation = computed(() => ({ backgroundImage: `url('${asset(`floor-01-experience-wall-continuation-${profile.value}.webp`)}')` }));
+const continuation = computed(() => ({ backgroundImage: `url('${profile.value === "ultrawide"
+  ? assetUrl("/environments/floor-01-experience/floor-01-experience-wall-continuation-desktop.webp")
+  : asset(`floor-01-experience-wall-continuation-${profile.value}.webp`)}')` }));
 const passes = computed(() => source.value.passes.map(pass => ({
   ...pass,
   style: {
@@ -51,7 +66,7 @@ function updateActivity() {
 if (import.meta.env.DEV) watch(experienceManualLights, updateActivity);
 
 function syncProfile() {
-  const next: Profile = props.phoneLandscape ? "desktop" : phone?.matches || portrait?.matches ? "mobile" : tablet?.matches ? "tablet" : "desktop";
+  const next: Profile = props.phoneLandscape ? "desktop" : phone?.matches || portrait?.matches ? "mobile" : tablet?.matches ? "tablet" : ultrawidePreview.value ? "ultrawide" : "desktop";
   if (next !== profile.value) {
     loaded.value = false;
     failed.value = false;
@@ -63,6 +78,7 @@ function syncProfile() {
 }
 
 watch(() => props.phoneLandscape, syncProfile);
+watch(ultrawidePreview, syncProfile);
 
 function assetLoaded(name: string) {
   pending.add(name);

@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import type { FloorTransition } from "../../config/floors";
+import { computed } from "vue";
+import { useUltrawidePreview } from "../../composables/useUltrawidePreview";
+import { assetUrl } from "../../services/assetUrl";
 
-defineProps<{ transition: FloorTransition }>();
+const props = defineProps<{ transition: FloorTransition }>();
+const { ultrawidePreview } = useUltrawidePreview();
+const artwork = computed(() => ultrawidePreview.value
+  ? assetUrl(`/ultrawide-preview/assets/transitions/transition-${props.transition.id}-universal-ultrawide.webp`)
+  : props.transition.artwork);
 </script>
 <template>
-  <div :id="`transition-${transition.id}`" class="floor-transition" :class="`floor-transition--${transition.variant}`" :data-transition-id="transition.id" aria-hidden="true">
-    <img class="transition__art" :src="transition.artwork" width="2160" height="216" alt="" loading="lazy" decoding="async" />
+  <div :id="`transition-${transition.id}`" class="floor-transition" :class="`floor-transition--${transition.variant}`" :data-transition-id="transition.id" :data-ultrawide-preview="ultrawidePreview || undefined" aria-hidden="true">
+    <img class="transition__art" :src="artwork" :width="ultrawidePreview ? 2560 : 2160" height="216" alt="" loading="lazy" decoding="async" />
     <!-- Same viewBox and center crop as the plate: light attenuation follows its fixture. -->
     <svg class="transition__light" viewBox="0 0 2160 216" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>

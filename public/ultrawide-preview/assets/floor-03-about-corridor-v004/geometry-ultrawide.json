@@ -1,0 +1,29 @@
+{
+  "filename": "floor-03-about-corridor-base-ultrawide.webp",
+  "export_size": [
+    2560,
+    941
+  ],
+  "portrait_opening_px_clockwise_TL_TR_BR_BL": [
+    [
+      1509,
+      269
+    ],
+    [
+      1666.5,
+      296
+    ],
+    [
+      1665.5,
+      557
+    ],
+    [
+      1509,
+      574
+    ]
+  ],
+  "original_center_offset_px": [
+    444,
+    0
+  ]
+}

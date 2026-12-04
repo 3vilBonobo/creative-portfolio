@@ -1,0 +1,289 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "node": "v22.23.5",
+  "sha256": "4cc1fca60a6d454685638c4463d7884154b60e2e8903c6d83963d8520ca38339",
+  "first": {
+    "status": "Loaded",
+    "inventory": {
+      "revision": "185",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AA) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "extensionsUsed": [
+        "EXT_mesh_gpu_instancing"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.1624572712317871,
+          -0.0028581076411350603,
+          -0.17428669893095583
+        ],
+        "max": [
+          0.1950711920113931,
+          0.18376301991893484,
+          0.10367418911909448
+        ],
+        "size": [
+          0.3575284632431802,
+          0.1866211275600699,
+          0.2779608880500503
+        ]
+      },
+      "meshInfo": [
+        {
+          "name": "Broadleaf_patch",
+          "instanced": true,
+          "copies": 4,
+          "badTransforms": 0,
+          "vertices": 590,
+          "triangles": 568,
+          "normals": 590,
+          "uvs": 590,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Carpet_patch",
+          "instanced": true,
+          "copies": 15,
+          "badTransforms": 0,
+          "vertices": 440,
+          "triangles": 393,
+          "normals": 440,
+          "uvs": 440,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Moss_tuft_•_shoot_cards",
+          "instanced": true,
+          "copies": 9,
+          "badTransforms": 0,
+          "vertices": 120,
+          "triangles": 60,
+          "normals": 120,
+          "uvs": 120,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Moss_tuft_•_shoot_cards_1",
+          "instanced": true,
+          "copies": 9,
+          "badTransforms": 0,
+          "vertices": 140,
+          "triangles": 70,
+          "normals": 140,
+          "uvs": 140,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Runtime_Stone",
+          "instanced": false,
+          "copies": 1,
+          "badTransforms": 0,
+          "vertices": 3846,
+          "triangles": 4958,
+          "normals": 3846,
+          "uvs": 3846,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        }
+      ],
+      "materials": [
+        {
+          "name": "Broadleaf lamina",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.5299999713897705,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Carpet lamina",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.5299999713897705,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Moss photographic tips",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0.3799999952316284,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.6499999761581421,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false,
+          "alphaCoverage": {
+            "samplePixels": 65536,
+            "belowCutoff": 59997
+          }
+        },
+        {
+          "name": "Moss foliage",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0.3799999952316284,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": false,
+          "roughness": 0.5899999737739563,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false,
+          "alphaCoverage": {
+            "samplePixels": 65536,
+            "belowCutoff": 54679
+          }
+        },
+        {
+          "name": "Blue-grey mineral",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": true,
+          "roughness": 1,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        }
+      ],
+      "textures": [
+        {
+          "name": "Submerged_lamina_-_scanned_tissue",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Glossostigma_-_illuminated_small_leaves",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Moss_-_photographic_leafy_shoots",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Moss-shoot-albedo",
+          "width": 480,
+          "height": 480
+        },
+        {
+          "name": "Moss-shoot-normal",
+          "width": 480,
+          "height": 480
+        },
+        {
+          "name": "Submerged_mineral_-_boulder_01",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Stone-tangent",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "boulder_01_arm_1k",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    "calls": 5,
+    "triangles": 14295,
+    "memory": {
+      "geometries": 5,
+      "textures": 9
+    },
+    "emptyMemory": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "eye": [
+      0.23828326420870857,
+      0.41487936172037726,
+      0.8184487597821676
+    ],
+    "selected": "",
+    "viewport": [
+      1280,
+      800
+    ],
+    "canvas": [
+      1280,
+      626
+    ],
+    "dpr": 1
+  },
+  "unloaded": {
+    "status": "Unloaded",
+    "released": {
+      "geometries": 5,
+      "materials": 5,
+      "textures": 8,
+      "instanceBuffers": 4,
+      "closedImageBitmaps": 8
+    },
+    "calls": 0,
+    "triangles": 0,
+    "memory": {
+      "geometries": 0,
+      "textures": 1
+    },
+    "emptyMemory": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "eye": [
+      0.016306960389803005,
+      0.18397663216446516,
+      0.899935505349721
+    ],
+    "selected": "",
+    "viewport": [
+      1280,
+      800
+    ],
+    "canvas": [
+      1280,
+      626
+    ],
+    "dpr": 1
+  },
+  "reloaded": {
+    "calls": 5,
+    "triangles": 14295,
+    "memory": {
+      "geometries": 5,
+      "textures": 9
+    },
+    "viewport": [
+      390,
+      844
+    ],
+    "canvas": [
+      390,
+      623
+    ]
+  },
+  "overflow": false,
+  "errors": []
+}

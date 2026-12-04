@@ -7,11 +7,14 @@ import { usePhoneLayout } from "../composables/usePhoneLayout";
 import { useEnvironment } from "../composables/useEnvironment";
 import { FLOOR } from "../config/floors";
 import { assetUrl } from "../services/assetUrl";
+import { useUltrawidePreview } from "../composables/useUltrawidePreview";
 import geometry from "../../public/environments/floor-03-about-corridor/v003/geometry.json";
 import desktopGeometry from "../../public/environments/floor-03-about-corridor/v004/geometry.json";
+import ultrawideGeometry from "../../public/ultrawide-preview/assets/floor-03-about-corridor-v004/geometry-ultrawide.json";
 
 const root = ref<HTMLElement>();
 const { portrait, landscape, phone } = usePhoneLayout();
+const { ultrawidePreview } = useUltrawidePreview();
 const { state } = useEnvironment();
 type Profile = keyof typeof geometry.profiles;
 const scene = ref<HTMLElement>();
@@ -24,9 +27,14 @@ function currentProfile(): Profile {
 }
 const profile = ref<Profile>(currentProfile());
 const sceneWidth = ref(0);
-const artwork = computed(() => profile.value === "desktop" ? desktopGeometry : geometry.profiles[profile.value]);
-const assetRoot = computed(() => assetUrl(`/environments/floor-03-about-corridor/${profile.value === "desktop" ? "v004" : "v003"}/`));
-const apertureUrl = computed(() => `${assetRoot.value}floor-03-about-corridor-portrait-aperture-${profile.value}.svg`);
+const previewingDesktop = computed(() => profile.value === "desktop" && ultrawidePreview.value);
+const artwork = computed(() => previewingDesktop.value ? ultrawideGeometry : profile.value === "desktop" ? desktopGeometry : geometry.profiles[profile.value]);
+const assetRoot = computed(() => previewingDesktop.value
+  ? assetUrl("/ultrawide-preview/assets/floor-03-about-corridor-v004/")
+  : assetUrl(`/environments/floor-03-about-corridor/${profile.value === "desktop" ? "v004" : "v003"}/`));
+const apertureUrl = computed(() => previewingDesktop.value
+  ? `${assetRoot.value}floor-03-about-corridor-portrait-aperture-ultrawide.svg`
+  : `${assetRoot.value}floor-03-about-corridor-portrait-aperture-${profile.value}.svg`);
 const sceneStyle = computed(() => ({
   "--about-scene-width": `${sceneWidth.value}px`,
   "--about-scene-ratio": `${artwork.value.export_size[0]} / ${artwork.value.export_size[1]}`,
@@ -158,7 +166,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section :id="FLOOR.about.id" ref="root" class="floor-section about" :class="{ 'about--phone': phone, 'about--portrait': portrait, 'about--landscape': landscape }" :data-floor-number="FLOOR.about.number" :data-phase="state.timePhase" :data-artwork-profile="profile" :style="sceneStyle" aria-labelledby="about-title">
+  <section :id="FLOOR.about.id" ref="root" class="floor-section about" :class="{ 'about--phone': phone, 'about--portrait': portrait, 'about--landscape': landscape }" :data-floor-number="FLOOR.about.number" :data-phase="state.timePhase" :data-artwork-profile="profile" :data-ultrawide-preview="previewingDesktop || undefined" :style="sceneStyle" aria-labelledby="about-title">
     <div class="about__scene-window">
     <div ref="scene" class="about__scene">
       <img class="about__scene-base" :src="assetRoot + artwork.filename" :width="artwork.export_size[0]" :height="artwork.export_size[1]" alt="" aria-hidden="true" loading="lazy">

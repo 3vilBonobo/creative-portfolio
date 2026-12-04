@@ -1,0 +1,735 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "node": "v22.23.5",
+  "sha256": "25c004410a239cac1baee836711443ec032811b998582d6d55f34be024f3da8c",
+  "first": {
+    "status": "Loaded",
+    "inventory": {
+      "revision": "185",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AA) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "extensionsUsed": [
+        "EXT_mesh_gpu_instancing"
+      ],
+      "boundsMeters": {
+        "min": [
+          -0.48720768990711294,
+          0,
+          -0.3258031033596499
+        ],
+        "max": [
+          0.5428076946912307,
+          0.41163242298484437,
+          0.25523589312702843
+        ],
+        "size": [
+          1.0300153845983435,
+          0.41163242298484437,
+          0.5810389964866783
+        ]
+      },
+      "meshInfo": [
+        {
+          "name": "Aquatic_moss_tuft_1_-_interlaced_fronds_patch",
+          "instanced": true,
+          "copies": 1993,
+          "badTransforms": 0,
+          "vertices": 59,
+          "triangles": 40,
+          "normals": 59,
+          "uvs": 59,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Aquatic_moss_tuft_2_-_interlaced_fronds_patch",
+          "instanced": true,
+          "copies": 298,
+          "badTransforms": 0,
+          "vertices": 59,
+          "triangles": 40,
+          "normals": 59,
+          "uvs": 59,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Aquatic_moss_tuft_3_-_interlaced_fronds_patch",
+          "instanced": true,
+          "copies": 308,
+          "badTransforms": 0,
+          "vertices": 59,
+          "triangles": 40,
+          "normals": 59,
+          "uvs": 59,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Broadleaf_mesh_1_-_rooted_opposite_leaves_patch",
+          "instanced": true,
+          "copies": 163,
+          "badTransforms": 0,
+          "vertices": 332,
+          "triangles": 284,
+          "normals": 332,
+          "uvs": 332,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Broadleaf_mesh_2_-_rooted_opposite_leaves_patch",
+          "instanced": true,
+          "copies": 25,
+          "badTransforms": 0,
+          "vertices": 332,
+          "triangles": 284,
+          "normals": 332,
+          "uvs": 332,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Carpet_mesh_1_-_rooted_opposite_leaves_patch",
+          "instanced": true,
+          "copies": 715,
+          "badTransforms": 0,
+          "vertices": 343,
+          "triangles": 295,
+          "normals": 343,
+          "uvs": 343,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Carpet_mesh_2_-_rooted_opposite_leaves_patch",
+          "instanced": true,
+          "copies": 353,
+          "badTransforms": 0,
+          "vertices": 343,
+          "triangles": 295,
+          "normals": 343,
+          "uvs": 343,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Continuous_editable_substrate001",
+          "instanced": false,
+          "copies": 1,
+          "badTransforms": 0,
+          "vertices": 3297,
+          "triangles": 5742,
+          "normals": 3297,
+          "uvs": 3297,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Curved_rushes_1_patch",
+          "instanced": true,
+          "copies": 624,
+          "badTransforms": 0,
+          "vertices": 140,
+          "triangles": 60,
+          "normals": 140,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Curved_rushes_2_patch",
+          "instanced": true,
+          "copies": 117,
+          "badTransforms": 0,
+          "vertices": 140,
+          "triangles": 60,
+          "normals": 140,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Fern_mesh_1_-_curved_growth_patch",
+          "instanced": true,
+          "copies": 30,
+          "badTransforms": 0,
+          "vertices": 168,
+          "triangles": 72,
+          "normals": 168,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Fern_mesh_2_-_curved_growth_patch",
+          "instanced": true,
+          "copies": 78,
+          "badTransforms": 0,
+          "vertices": 168,
+          "triangles": 72,
+          "normals": 168,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Finely_divided_whorled_stems_patch",
+          "instanced": true,
+          "copies": 468,
+          "badTransforms": 0,
+          "vertices": 168,
+          "triangles": 72,
+          "normals": 168,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Hero_driftwood_·_fused_tapered_branches001",
+          "instanced": false,
+          "copies": 1,
+          "badTransforms": 0,
+          "vertices": 23126,
+          "triangles": 33918,
+          "normals": 23126,
+          "uvs": 23126,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Intact_mineral_scan_-_boulder_01_patch",
+          "instanced": true,
+          "copies": 27,
+          "badTransforms": 0,
+          "vertices": 4345,
+          "triangles": 4958,
+          "normals": 4345,
+          "uvs": 4345,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Intact_mineral_scan_-_coast_land_rocks_03_patch",
+          "instanced": true,
+          "copies": 3,
+          "badTransforms": 0,
+          "vertices": 17243,
+          "triangles": 13157,
+          "normals": 17243,
+          "uvs": 17243,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Low_continuous_carpet_underlayer001",
+          "instanced": false,
+          "copies": 1,
+          "badTransforms": 0,
+          "vertices": 3210,
+          "triangles": 6132,
+          "normals": 3210,
+          "uvs": 3210,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "short_carpet_patch",
+          "instanced": true,
+          "copies": 459,
+          "badTransforms": 0,
+          "vertices": 84,
+          "triangles": 36,
+          "normals": 84,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Stem_mesh_1_-_curved_growth_patch",
+          "instanced": true,
+          "copies": 281,
+          "badTransforms": 0,
+          "vertices": 168,
+          "triangles": 72,
+          "normals": 168,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        },
+        {
+          "name": "Stem_mesh_2_-_curved_growth_patch",
+          "instanced": true,
+          "copies": 33,
+          "badTransforms": 0,
+          "vertices": 168,
+          "triangles": 72,
+          "normals": 168,
+          "uvs": 0,
+          "invalidPositions": 0,
+          "invalidNormals": 0,
+          "invalidUVs": 0
+        }
+      ],
+      "materials": [
+        {
+          "name": "Moss frond surface",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": false,
+          "roughness": 0.8600000143051147,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Submerged lamina - scanned tissue.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.699999988079071,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Glossostigma - illuminated small leaves.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.699999988079071,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Glossostigma - sheltered runners.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.699999988079071,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Bank and sediment",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": false,
+          "roughness": 0.8600000143051147,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Submerged rush 1",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Submerged rush 2",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Soft green shoots Fern mesh 1",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Soft green shoots Fern mesh 2",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Soft green shoots Fine whorled background stems",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Wood · waterlogged longitudinal grain.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": true,
+          "roughness": 1,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Submerged mineral - boulder_01.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": true,
+          "roughness": 1,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Submerged mineral - coast_land_rocks_03.001",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": true,
+          "roughness": 1,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "Carpet ground cover",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": true,
+          "roughnessMap": false,
+          "roughness": 0.8600000143051147,
+          "colorMap": true,
+          "colorSpace": "srgb",
+          "vertexColors": false
+        },
+        {
+          "name": "short carpet",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Soft green shoots Stem mesh 1",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        },
+        {
+          "name": "Soft green shoots Stem mesh 2",
+          "type": "MeshStandardMaterial",
+          "alphaTest": 0,
+          "doubleSided": true,
+          "normalMap": false,
+          "roughnessMap": false,
+          "roughness": 0.7599999904632568,
+          "colorMap": false,
+          "vertexColors": false
+        }
+      ],
+      "textures": [
+        {
+          "name": "Moss_frond_surface_source",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "forest_leaves_02_nor_gl_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Submerged_lamina_-_scanned_tissue",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Glossostigma_-_illuminated_small_leaves",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Glossostigma_-_sheltered_runners",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Bank_and_sediment_source",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Wood_·_waterlogged_longitudinal_grain",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "dead_tree_trunk_02_nor_gl_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "dead_tree_trunk_02_arm_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Submerged_mineral_-_boulder_01",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "boulder_01_nor_gl_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "boulder_01_arm_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Submerged_mineral_-_coast_land_rocks_03",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "coast_land_rocks_03_nor_gl_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "coast_land_rocks_03_arm_1k",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Carpet_ground_cover_source",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    "calls": 24,
+    "triangles": 816611,
+    "memory": {
+      "geometries": 23,
+      "textures": 17
+    },
+    "emptyMemory": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "eye": [
+      0,
+      0.24000006914138794,
+      1.600000023841858
+    ],
+    "fov": 16.096928484576413,
+    "aspect": 2.2332506203473947,
+    "quaternion": [
+      -0.003124888287857175,
+      0,
+      0,
+      0.9999951124191284
+    ],
+    "selected": "",
+    "waterTime": 0,
+    "drawCount": 4,
+    "viewport": [
+      1280,
+      800
+    ],
+    "canvas": [
+      1280,
+      573
+    ],
+    "dpr": 1
+  },
+  "frameIntervals": [
+    16.700000000000045,
+    16.59999999999991,
+    16.799999999999955,
+    16.600000000000136,
+    16.700000000000045,
+    16.699999999999818,
+    16.600000000000136,
+    16.799999999999955,
+    16.5,
+    17,
+    16.700000000000045,
+    16.59999999999991,
+    16.600000000000136,
+    16.699999999999818,
+    16.5,
+    16.700000000000045,
+    16.500000000000227,
+    16.699999999999818,
+    16.699999999999818,
+    16.700000000000273,
+    16.59999999999991,
+    16.699999999999818,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.700000000000273,
+    16.59999999999991,
+    16.699999999999818,
+    16.700000000000273,
+    16.5,
+    16.899999999999636,
+    16.5,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.800000000000182,
+    16.59999999999991,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.59999999999991,
+    16.699999999999818,
+    16.600000000000364,
+    16.799999999999727,
+    16.59999999999991,
+    16.700000000000273,
+    16.799999999999727,
+    16.5,
+    16.700000000000273,
+    16.59999999999991,
+    16.800000000000182,
+    16.5,
+    16.59999999999991,
+    16.799999999999727,
+    16.700000000000273,
+    16.59999999999991
+  ],
+  "animatedDraws": 12,
+  "unloaded": {
+    "status": "Unloaded",
+    "released": {
+      "geometries": 20,
+      "materials": 17,
+      "textures": 16,
+      "instanceBuffers": 17,
+      "closedImageBitmaps": 16
+    },
+    "calls": 0,
+    "triangles": 0,
+    "memory": {
+      "geometries": 3,
+      "textures": 1
+    },
+    "emptyMemory": {
+      "geometries": 0,
+      "textures": 0
+    },
+    "eye": [
+      0,
+      0.24000006914138794,
+      1.600000023841858
+    ],
+    "fov": 16.096928484576413,
+    "aspect": 2.2332506203473947,
+    "quaternion": [
+      -0.003124888287857175,
+      0,
+      0,
+      0.9999951124191284
+    ],
+    "selected": "",
+    "waterTime": 4.240600000000001,
+    "drawCount": 111,
+    "viewport": [
+      1280,
+      800
+    ],
+    "canvas": [
+      1280,
+      573
+    ],
+    "dpr": 1
+  },
+  "reloaded": {
+    "calls": 24,
+    "triangles": 816611,
+    "memory": {
+      "geometries": 23,
+      "textures": 17
+    },
+    "viewport": [
+      390,
+      844
+    ],
+    "canvas": [
+      390,
+      174
+    ]
+  },
+  "overflow": false,
+  "errors": []
+}

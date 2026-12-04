@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import AlleyFooter from "../components/contact/AlleyFooter.vue";
 import MouseEasterEgg from "../components/contact/MouseEasterEgg.vue";
 import WeatherEffects from "../components/environment/WeatherEffects.vue";
+import AcropolisLightBeams from "../components/hero/AcropolisLightBeams.vue";
 import { useEnvironment } from "../composables/useEnvironment";
 import { usePhoneLayout } from "../composables/usePhoneLayout";
 import { FLOOR } from "../config/floors";
@@ -19,10 +20,15 @@ const inView = ref(false);
 const hidden = ref(document.hidden);
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reduced = ref(motion.matches);
+const desktopQuery = window.matchMedia("(min-width: 1101px)");
+const wideQuery = window.matchMedia("(min-width: 1800px) and (min-aspect-ratio: 2/1)");
+const desktop = ref(desktopQuery.matches);
+const wide = ref(wideQuery.matches);
 const root = assetUrl("/environments/floor-00-contact/");
 // Dawn/day/golden hour retain daylight; dusk/night use the night artwork.
 const lighting = computed(() => ["dusk", "night"].includes(state.value.timePhase) ? "night" : "day");
 const paused = computed(() => hidden.value || !inView.value || reduced.value);
+const beamProfile = computed(() => portrait.value ? "alley-portrait" : wide.value || landscape.value ? "alley-wide" : desktop.value ? "alley-desktop" : "alley-tablet");
 let observer: IntersectionObserver | undefined;
 let panelObserver: ResizeObserver | undefined;
 function alignScreenTop() {
@@ -34,9 +40,12 @@ function alignScreenTop() {
 }
 function visibilityChanged() { hidden.value = document.hidden; }
 function motionChanged() { reduced.value = motion.matches; }
+function layoutChanged() { desktop.value = desktopQuery.matches; wide.value = wideQuery.matches; }
 onMounted(() => {
   document.addEventListener("visibilitychange", visibilityChanged);
   motion.addEventListener("change", motionChanged);
+  desktopQuery.addEventListener("change", layoutChanged);
+  wideQuery.addEventListener("change", layoutChanged);
   observer = new IntersectionObserver(([entry]) => { inView.value = entry?.isIntersecting ?? false; }, { rootMargin: "35% 0px" });
   if (section.value) observer.observe(section.value);
   panelObserver = new ResizeObserver(alignScreenTop);
@@ -45,6 +54,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("visibilitychange", visibilityChanged);
   motion.removeEventListener("change", motionChanged);
+  desktopQuery.removeEventListener("change", layoutChanged);
+  wideQuery.removeEventListener("change", layoutChanged);
   observer?.disconnect();
   panelObserver?.disconnect();
 });
@@ -63,6 +74,7 @@ onBeforeUnmount(() => {
         <div class="contact-scene__time-treatment" />
         <WeatherEffects mode="atmosphere" :state="state" :intensity="previewIntensity" :paused="paused" />
         <div class="contact-sky"><WeatherEffects mode="sky" :state="state" :intensity="previewIntensity" :paused="paused" /></div>
+        <AcropolisLightBeams :profile="beamProfile" :visible="state.timePhase === 'night'" :paused="paused" />
         <div class="contact-practical" />
         <div class="contact-night-veil" />
         <div class="contact-scene__wetness" />
@@ -123,6 +135,9 @@ onBeforeUnmount(() => {
 .contact-sky :deep(.weather-cloud-bank) { top: 14%; height: 40%; background-size: 50% 100%; }
 .contact-sky :deep(.weather-clouds--dense) { background: linear-gradient(#465565ed, #74808ba8 62%, transparent); }
 .contact-sky :deep(.weather-storm-light), .contact-sky :deep(.weather-lightning) { display: none; }
+.contact-scene .acropolis-beams { z-index: 2; mask: none; -webkit-mask: none; }
+.contact-scene :deep(.acropolis-beams__canvas) { inset: 0; width: 100%; height: 100%; transform: none; }
+.contact-scene :deep(.acropolis-beams__beam) { height: 24%; }
 .contact-scene[data-phase="night"] .contact-sky :deep(.weather-clouds), .contact-scene[data-phase="dusk"] .contact-sky :deep(.weather-clouds) { filter: brightness(.3) saturate(.5); }
 .contact-night-veil { background: #000; opacity: 0; transition: opacity .6s ease; }
 .contact-scene[data-phase="dusk"] .contact-night-veil { opacity: .1; }

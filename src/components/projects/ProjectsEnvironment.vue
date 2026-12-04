@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { createProjectsLamp } from "../../services/projectsLamp";
+import { useUltrawidePreview } from "../../composables/useUltrawidePreview";
 
 const scene = ref<HTMLElement | null>(null);
+const { ultrawidePreview } = useUltrawidePreview();
 const topOffset = ref(0);
 let observer: ResizeObserver | undefined;
 const lampIntensity = ref(1);
@@ -66,7 +68,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="scene"
-    class="projects-environment"
+    class="projects-environment" :class="{ 'projects-environment--ultrawide': ultrawidePreview }"
     :style="{ '--projects-scene-offset': `${topOffset}px`, '--projects-lamp-intensity': lampIntensity }"
     aria-hidden="true">
     <div class="projects-environment__continuation"></div>
@@ -132,6 +134,18 @@ onBeforeUnmount(() => {
   }
   .projects-environment__continuation {
     top: calc(var(--projects-scene-offset, 0px) + 84cqw * 1148 / 1370 - 110px);
+  }
+}
+@media (min-width: 1920px) and (min-aspect-ratio: 2/1) {
+  .projects-environment--ultrawide .projects-environment__plate {
+    aspect-ratio: 2560 / 1148;
+    background-image: url("/ultrawide-preview/assets/floor-02-projects/floor-02-projects-wall-base-ultrawide.webp");
+  }
+  .projects-environment--ultrawide .projects-environment__spill { background-image: url("/ultrawide-preview/assets/floor-02-projects/floor-02-projects-light-01-spill-ultrawide.png"); }
+  .projects-environment--ultrawide .projects-environment__emission { background-image: url("/ultrawide-preview/assets/floor-02-projects/floor-02-projects-light-01-emission-ultrawide.png"); }
+  .projects-environment--ultrawide .projects-environment__continuation {
+    top: calc(var(--projects-scene-offset, 0px) + 84cqw * 1148 / 2560 - 110px);
+    background-image: url("/ultrawide-preview/assets/floor-02-projects/floor-02-projects-wall-continuation-ultrawide.webp");
   }
 }
 @media (max-width: 620px) {

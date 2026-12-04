@@ -1,0 +1,24 @@
+# Representative runtime assets
+
+Run from the portfolio root in PowerShell with Blender 5.3 installed. The build reads the saved composition, derives four meshes in memory, exports a self-contained glTF 2.0 binary, and renders source and derivative with the same Cycles cameras and lights. It never saves the open Blender file.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b aquarium-production/authoring/aquarium-composition.blend --threads 5 --python-exit-code 1 --python aquarium-production/runtime/build_representative.py
+```
+
+- `representative.glb` contains the large stone from the left planted ridge and three repeated plant groups. Its Y-up layout uses metres. The stone retains its authored scale. The arrangement separates the four forms for inspection.
+- `asset-comparison.png` shows the source and converted materials under a shared area-light rig. The distance columns render at 2,000 pixels per metre, approximating the 90 cm tank at 1,800 pixels. The detail columns use a second fixed camera direction. The rock detail crops its fracture surface. The plant detail frames the whole specimen.
+- `asset-metrics.json` records Blender mesh counts before glTF UV/normal splits, connectivity, dimensions of packed images, shader color-transfer tests, image comparisons, and the extension batches read back from the GLB.
+
+## Production decisions
+
+**Stone.** The selected Boulder 01 has a closed welded surface. Collapsing its shared topology retains UV seam data on the corners. The build checks that the result has one connected component, zero open or nonmanifold edges, and Euler characteristic two. It measures nearest-surface error in both directions in the authored physical scale. Cycles transfers the high-resolution shaded normals, including the photographic tangent map, onto the reduced scan at 1K. Blue-grey graded albedo and packed-map roughness remain separate from this bake. Ambient occlusion was omitted so the prototype can receive placement-dependent illumination. The Coast Land Rocks scan has existing open edges and needs its own subsequent boundary-preservation test. [Blender selected-to-active baking](https://docs.blender.org/manual/en/5.0/render/cycles/baking.html) · [Poly Haven Boulder 01](https://polyhaven.com/a/boulder_01)
+
+**Moss.** The tuft consists of 35 fronds and five photographic tips. The build projects each frond onto its own best-fit plane. A depth buffer resolves overlapping pinnae. The resulting 480 × 480 atlases store coverage, age-dependent linear albedo and tangent-space normals. One oriented quad per frond retains the radial arrangement. The five photographic tips retain their smaller shaped meshes and a separate alpha-masked texture. Projection flattens each individual frond; a grazing view can lose leaflet thickness. Transparent texels still incur sampling and overdraw. Both moss primitives export with MASK and an explicit cutoff. [Blender Studio foliage production](https://studio.blender.org/blog/right-end-stick-leaves-moss-geometry-nodes/) · [Poly Haven Moss 01](https://polyhaven.com/a/moss_01)
+
+**Rooted plants.** The carpet and broadleaf use different collapse ratios on their source geometry. Their runner, petiole and leaf mesh islands remain identifiable. Their deliberate constant-UV stem sections take a single tissue sample; those sections carry no tangent-space normal map. Albedo conversion bakes the source material's actual color socket through Cycles onto an identity UV square and samples the exported color texture back through Cycles to quantify transfer error. The browser materials retain roughness and dielectric response. Subsurface scattering and the subtle source leaf bump are approximated by the geometric fold and illuminated tissue color. [Blender glTF material mappings](https://docs.blender.org/manual/en/dev/addons/scene_gltf2.html) · [Poly Haven tissue donor](https://polyhaven.com/a/calathea_orbifolia_01)
+
+**Instancing.** The derived planting layout uses shared mesh children grouped beneath a parent per species. The installed exporter writes their transforms in three EXT_mesh_gpu_instancing batches. The raw Geometry Nodes path is tested separately by `../authoring/check_gn_export.py`. Grouping reduces submission overhead while every visible copy still processes its triangles. The specimen omits tank optics, area lights and the aquarium rig. Lighting, glass/water interfaces and wind or current movement would be runtime systems. [Khronos instancing specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Vendor/EXT_mesh_gpu_instancing) · [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html)
+
+The source photographs distributed by Poly Haven use [CC0](https://polyhaven.com/license). The private photographic reference overlay stays in the authoring master.
+

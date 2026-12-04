@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/viewer.css">
+  <title>Aquarium asset review</title>
+  <script type="importmap">
+    {"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Aquarium asset review</h1>
+      <p role="status" id="status">Starting WebGL…</p>
+    </header>
+    <nav aria-label="Asset review controls">
+      <label>Specimen <select id="specimen" disabled><option>All assets</option></select></label>
+      <button id="front" disabled>Front</button>
+      <button id="oblique" disabled>Oblique</button>
+      <button id="toggle" disabled>Unload GLB</button>
+    </nav>
+    <div id="stage"><canvas aria-label="3D preview of the exported aquarium assets"></canvas></div>
+    <output id="metrics" aria-label="Render statistics"></output>
+  </main>
+  <script type="module" src="/viewer.js"></script>
+</body>
+</html>
