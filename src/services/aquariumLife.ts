@@ -11,7 +11,7 @@ const FOOD_LIMIT = 18;
 type Fish = {
   p: THREE.Vector3; previous: THREE.Vector3; v: THREE.Vector3;
   phase: number; cycle: number; length: number; target: number;
-  q: THREE.Quaternion;
+  q: THREE.Quaternion; escape: THREE.Vector3; alarm: number;
 };
 type Pellet = { p: THREE.Vector3; age: number; owner: number; grain: number; tilt: number };
 
@@ -32,7 +32,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       .195+Math.floor(i/6)*.035+Math.random()*.013,.136+Math.random()*.044);
     const v=new THREE.Vector3(.022+Math.random()*.013,0,0);
     const phase=Math.random()*Math.PI*2;
-    return {p,previous:p.clone(),v,q:new THREE.Quaternion(),phase,cycle:phase,
+    return {p,previous:p.clone(),v,q:new THREE.Quaternion(),phase,cycle:phase, escape:new THREE.Vector3(), alarm:0,
       length:(.030+Math.random()*.014)/1.38,target:-1};
   });
   const food: Pellet[]=Array.from({length:FOOD_LIMIT},()=>({
@@ -48,19 +48,19 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
   group.add(pellets);
 
   const motes=new THREE.BufferGeometry();
-  const bubbleCount=10;
-  const particleCount=64+bubbleCount;
+  const bubbleCount=30;
+  const particleCount=88+bubbleCount;
   const drift = new Float32Array(particleCount*3);
   const bubbleSize=new Float32Array(particleCount);
   function seedBubble(i:number, stagger:boolean) {
     const side=i%2 ? 1 : -1;
     drift[i*3]=side*(.205+.078*Math.random());
     drift[i*3+1]=.146+(stagger ? .253 : .043)*Math.random();
-    drift[i*3+2]=.108+.057*Math.random();
+    drift[i*3+2]=(.14 - (i%3)*.10)+.04*Math.random();
   }
   for(let i=0;i<particleCount;i++){
     if(i<bubbleCount){
-      bubbleSize[i]=.68+.54*Math.random();
+      bubbleSize[i]=(i%3===0 ? 1.15 : .66)+.45*Math.random();
       seedBubble(i,true);
       continue;
     }
@@ -79,7 +79,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
         vec4 mv = modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*mv;
         bubble=step(.01,bubbleSize);
-        gl_PointSize=clamp(mix(2.4,8.2*bubbleSize,bubble)/-mv.z,1.,8.);
+        gl_PointSize=clamp(mix(2.4,8.2*bubbleSize,bubble)/-mv.z,1.,11.);
         soft=.45+.55*fract(sin(dot(position,vec3(13.71,11.44,47.51)))*4375.5);
         soft=mix(soft,smoothstep(.15,.193,position.y)*(1.-smoothstep(.392,.413,position.y)),bubble);
       }`,
@@ -91,9 +91,9 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
         float a=1.-smoothstep(.20,.5,radius);
         float rim=smoothstep(.25,.39,radius)*(1.-smoothstep(.42,.50,radius));
         float glint=1.-smoothstep(.02,.18,length(p-vec2(-.18,-.21)));
-        float bubbleAlpha=(.28*rim+.42*glint)*soft;
+        float bubbleAlpha=(.45*rim+.68*glint)*soft;
         vec3 bubbleTint=mix(vec3(.26,.46,.43),vec3(.88,.97,1.),clamp(glint+.65*(.5-p.y),0.,1.));
-        gl_FragColor=vec4(mix(vec3(.59,.72,.69),bubbleTint,bubble),mix(a*soft*.19,bubbleAlpha,bubble));
+        gl_FragColor=vec4(mix(vec3(.59,.72,.69),bubbleTint,bubble),mix(a*soft*.26,bubbleAlpha,bubble));
         #include <colorspace_fragment>
       }`
   }));
@@ -149,6 +149,20 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
     pellet.age=-1;
     pellet.owner=-1;
   }
+  function tap(ray: THREE.Ray) {
+    const radius = .085;
+    for (const f of fish) {
+      ray.closestPointToPoint(f.p, closest);
+      delta.subVectors(f.p, closest);
+      const distance = delta.length();
+      if (distance >= radius) continue;
+      if (distance < .003) delta.set(Math.cos(f.phase), .22, -.2);
+      delta.y *= .55;
+      f.escape.copy(delta).normalize();
+      f.alarm = Math.max(f.alarm, 1 - distance / radius);
+    }
+  }
+
   function simulate(){
     simTime+=STEP;
     for(let i=0;i<food.length;i++){
@@ -195,6 +209,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       }
       force.x+=currentX(f.p.y,f.p.z,simTime)*.44;
       force.z+=currentZ(f.p.x,simTime)*.60;
+      force.addScaledVector(f.escape, .75 * f.alarm);
       const minY=floor(f.p.x,f.p.z)+.018;
       force.y+=Math.max(0,minY+.032-f.p.y)*5-Math.max(0,f.p.y-.374)*7;
       force.z+=Math.max(0,.112-f.p.z)*5-Math.max(0,f.p.z-.178)*5;
@@ -209,9 +224,9 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
           force.addScaledVector(delta.normalize(),(.039-d)*7.5);
         }
       }
-      f.v.addScaledVector(force.clampLength(0,.23),STEP).multiplyScalar(.980);
+      f.v.addScaledVector(force.clampLength(0,.23 + .5*f.alarm),STEP).multiplyScalar(.980);
       const speed=f.v.length();
-      const speedLimit=target ? .077 : .056;
+      const speedLimit=(target ? .077 : .056) + .09*f.alarm;
       if(speed>speedLimit) f.v.multiplyScalar(speedLimit/speed);
       if(speed>.0001&&speed<.016) f.v.multiplyScalar(.016/speed);
       f.p.addScaledVector(f.v,STEP);
@@ -225,7 +240,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
           f.v.z+=.008;
         }
       }
-      f.cycle=(f.cycle+STEP*(12.5+96*f.v.length()))%(Math.PI*2);
+      f.cycle=(f.cycle+STEP*(12.5+96*f.v.length()+10*f.alarm))%(Math.PI*2);
       heading.copy(f.v).normalize().negate();
       const horizontal=Math.hypot(heading.x,heading.z);
       heading.y=THREE.MathUtils.clamp(heading.y,-horizontal*.54,horizontal*.54);
@@ -235,7 +250,8 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       vertical.crossVectors(right,heading);
       orientation.setFromRotationMatrix(matrix.makeBasis(heading,vertical,right));
       bank.setFromAxisAngle(forwardAxis,THREE.MathUtils.clamp(force.z*1.35,-.24,.24));
-      f.q.slerp(orientation.multiply(bank),.145);
+      f.q.slerp(orientation.multiply(bank),.145+.22*f.alarm);
+      f.alarm = Math.max(0, f.alarm - STEP*.80);
     }
     for(let i=0;i<drift.length;i+=3){
       const x=drift[i],y=drift[i+1],z=drift[i+2];
@@ -288,6 +304,6 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
     notify();
   }
   update(0,true);
-  return {group,update,feed,trimParticles:()=>motes.setDrawRange(0,32),
+  return {group,update,feed,tap,trimParticles:()=>motes.setDrawRange(0,bubbleCount+24),
     snapshot:()=>({fish:fish.map(f=>[...f.p.toArray(),f.target]),food:lastCount,canFeed:lastCanFeed,simTime})};
 }

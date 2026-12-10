@@ -8,6 +8,7 @@ const closeButton = ref<HTMLButtonElement>();
 const feedButton = ref<HTMLButtonElement>();
 const hotspot = ref<SVGElement>();
 const status = ref<"loading" | "ready" | "still">("loading");
+const progress = ref(0);
 const poster = assetUrl("/hero/aquarium/runtime/poster.jpg");
 let opener: HTMLElement | SVGElement | null = null;
 const foodCount = ref(0);
@@ -48,6 +49,7 @@ watch(open, async (isOpen, _, onCleanup) => {
     return;
   }
   status.value = "loading";
+  progress.value = 0;
   foodCount.value = 0;
   canFeed.value = false;
   let cancelled = false;
@@ -59,6 +61,7 @@ watch(open, async (isOpen, _, onCleanup) => {
   try {
     const { mountAquarium } = await import("../../services/aquariumRuntime");
     if (cancelled || !canvasHost.value) return;
+    progress.value = 5;
     const mounted = mountAquarium(canvasHost.value,
       () => { if (!cancelled) status.value = "ready"; },
       () => { if (!cancelled) status.value = "still"; },
@@ -66,7 +69,7 @@ watch(open, async (isOpen, _, onCleanup) => {
         if (cancelled) return;
         foodCount.value=count;
         canFeed.value=available;
-      });
+      }, percent => { if (!cancelled) progress.value = percent; });
     feed=mounted.feed;
     const host=canvasHost.value;
     if(import.meta.env.DEV) Object.assign(host,{inspectAquarium:mounted.inspect});
@@ -119,8 +122,11 @@ defineExpose({ open, show: showAquarium });
   </svg>
   <Teleport to="body"><Transition name="aquarium-reveal"><div v-if="open" class="aquarium-app" role="dialog" aria-modal="true" aria-label="Interactive 3D aquarium">
     <div class="aquarium-app__tank">
-      <img v-if="status !== 'ready'" class="aquarium-app__poster" :src="poster" alt="Freshwater aquascape with driftwood, moss and stone banks" />
+      <Transition name="tank-fade"><img v-if="status !== 'ready'" class="aquarium-app__poster" :src="poster" alt="Freshwater aquascape with driftwood, moss and stone banks" /></Transition>
       <div ref="canvasHost" class="aquarium-app__canvas" :class="{ 'is-ready': status === 'ready' }" />
+      <Transition name="tank-fade"><div v-if="status === 'loading'" class="tank-loader" role="progressbar" aria-label="Loading aquarium" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+        <div class="tank-gauge" :style="{ '--fill': progress + '%' }"><strong>{{ progress }}%</strong></div>
+      </div></Transition>
     </div>
     <header class="aquarium-app__header">
       <div><p>Living system · Tank 05</p><h2>Neon reef</h2></div>

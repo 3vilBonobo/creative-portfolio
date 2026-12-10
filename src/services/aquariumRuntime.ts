@@ -40,7 +40,7 @@ function disposeScene(scene: THREE.Object3D) {
 }
 
 export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback: () => void,
-  onFood: (count: number, canFeed: boolean) => void) {
+  onFood: (count: number, canFeed: boolean) => void, onProgress: (percent: number) => void) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -80,10 +80,12 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   let slowFrames = 0;
   let animationStart = 0;
 
+  let presented = false;
   function draw() {
     if (!ready || disposed || document.hidden) return;
     lastDraw = performance.now();
     renderer.render(scene, camera);
+    if (!presented) { presented = true; onProgress(100); onReady(); }
   }
 
   function tick(now: number) {
@@ -151,6 +153,32 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   }
 
   const options = { signal: request.signal };
+  const raycaster = new THREE.Raycaster();
+  let press: { id: number; x: number; y: number; time: number } | undefined;
+  function cancelTap() { press = undefined; }
+  canvas.addEventListener("pointerdown", event => {
+    press = event.isPrimary && event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.metaKey
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp }
+      : undefined;
+  }, options);
+  function moved(event: PointerEvent) {
+    return press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5;
+  }
+  canvas.addEventListener("pointermove", event => { if (moved(event)) cancelTap(); }, options);
+  canvas.addEventListener("pointercancel", cancelTap, options);
+  canvas.addEventListener("wheel", cancelTap, options);
+  canvas.addEventListener("pointerup", event => {
+    const tapped = press && press.id === event.pointerId && !moved(event) && event.timeStamp - press.time < 350;
+    cancelTap();
+    if (!tapped || !ready || motion.matches) return;
+    const rect = canvas.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      2 * (event.clientX - rect.left) / rect.width - 1,
+      1 - 2 * (event.clientY - rect.top) / rect.height,
+    );
+    raycaster.setFromCamera(pointer, camera);
+    life.tap(raycaster.ray);
+  }, options);
   canvas.addEventListener("webglcontextlost", fallback, options);
   motion.addEventListener("change", updateAnimation, options);
   document.addEventListener("visibilitychange", updateAnimation, options);
@@ -158,19 +186,35 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   const observer = new ResizeObserver(resize);
   observer.observe(host);
 
+  async function readModel(response: Response) {
+    const length = Number(response.headers.get("content-length"));
+    if (!response.body || !length || response.headers.has("content-encoding")) return response.arrayBuffer();
+    let received = 0;
+    const meter = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        received += chunk.byteLength;
+        onProgress(5 + Math.min(75, Math.floor(75 * received / length)));
+        controller.enqueue(chunk);
+      }
+    });
+    return new Response(response.body.pipeThrough(meter)).arrayBuffer();
+  }
+
   async function load() {
     const [model, metadata] = await Promise.all(["environment.glb", "reference-camera.json"].map(async (name) => {
       const response = await fetch(assetUrl(`/hero/aquarium/runtime/${name}`), options);
       if (!response.ok) throw new Error(`Aquarium asset returned ${response.status}`);
       return response;
     }));
-    const [buffer, reference]: [ArrayBuffer, Reference] = await Promise.all([model.arrayBuffer(), metadata.json()]);
+    const [buffer, reference]: [ArrayBuffer, Reference] = await Promise.all([readModel(model), metadata.json()]);
     if (disposed) return;
+    onProgress(82);
     const { scene: habitat } = await new GLTFLoader().parseAsync(buffer, "");
     if (disposed) {
       disposeScene(habitat);
       return;
     }
+    onProgress(94);
     scene.add(habitat);
     habitat.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
@@ -205,7 +249,6 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
     ready = true;
     resize();
     updateAnimation();
-    onReady();
   }
 
   void load().catch(fallback);

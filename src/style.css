@@ -6945,6 +6945,45 @@ body.aquarium-is-open {
   height: 100%;
   object-fit: contain;
 }
+.tank-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #05181388;
+}
+.tank-gauge {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: clamp(4rem, 10vw, 7rem);
+  aspect-ratio: 1;
+  border: 1px solid #91f7d1;
+  border-radius: 50%;
+  background: repeating-linear-gradient(0deg, transparent 0 7px, #92dbc21f 8px), #071c19ef;
+  box-shadow: 0 0 0 4px #071c19, 0 0 0 5px #8cf6cf6b;
+  color: white;
+  font: 600 1.15rem monospace;
+  font-variant-numeric: tabular-nums;
+}
+.tank-gauge::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--fill);
+  border-top: 2px solid #baffef;
+  background: linear-gradient(#258676, #10483e);
+}
+.tank-fade-leave-active { transition: opacity .32s ease; }
+.tank-fade-leave-to { opacity: 0; }
+.aquarium-app__poster { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tank-fade-leave-active { transition: none; }
+}
 .aquarium-app__guidance {
   position: absolute;
   z-index: 3;

@@ -42,7 +42,7 @@ export function createTankOptics(waterTime: { value: number }) {
         float ripple = .5+.5*cos(dot(p,vec2(125.,207.))+2.*sin(p.x*17.)+waterTime*.9);
         float rim = 1.-smoothstep(.0,.0045,.222-abs(p.y));
         vec3 tint = mix(vec3(.51,.68,.70),vec3(.021,.116,.042)*detail,canopy);
-        gl_FragColor = vec4(tint, max(rim*.20,fresnel * mix(.14+.11*ripple,.91,canopy)));
+        gl_FragColor = vec4(tint, max(rim*.32,fresnel * mix(.20+.19*ripple,.91,canopy)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -221,15 +221,15 @@ export function applyAquariumWater(material: THREE.Material, waterTime: {value:n
                       + sin(flow.y*.83+.6*sin(flow.x*.61-waterTime*.45)));
       float glint = smoothstep(1.63,1.97,crest);
       float depth = smoothstep(.015,.42,wetPoint.y);
-      reflectedLight.directDiffuse *= mix(1.,wetOcclusion,.37)*(1.+glint*.13*depth*wetOcclusion);
+      reflectedLight.directDiffuse *= mix(1.,wetOcclusion,.37)*(1.+glint*.27*(.35+.65*depth)*wetOcclusion);
     `).replace('#include <opaque_fragment>',`
       vec3 towardCamera = normalize(cameraPosition - wetPoint);
       vec3 wall = mix(vec3(-.447,.003,-.222),vec3(.447,.414,.222),step(vec3(0.),towardCamera));
       vec3 exits = abs(wall-wetPoint)/max(abs(towardCamera),vec3(.0001));
       float waterPath = min(min(exits.x,exits.y),exits.z);
       float submerged = 1.-smoothstep(.411,.417,wetPoint.y);
-      vec3 transmission = exp(-vec3(.54,.235,.16)*waterPath*submerged);
-      outgoingLight = outgoingLight*transmission + vec3(.105,.181,.164)*(1.-transmission);
+      vec3 transmission = exp(-vec3(.99,.40,.23)*waterPath*submerged);
+      outgoingLight = outgoingLight*transmission + vec3(.10,.23,.22)*(1.-transmission);
       ${fish ? `float flash = pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
         float blue = smoothstep(.09,.31,diffuseColor.b-diffuseColor.r);
         outgoingLight += vec3(.008,.20,.27)*blue*(.42+.58*flash);` : ''}
