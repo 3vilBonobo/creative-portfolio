@@ -1,3 +1,4 @@
+import { createSwimPlanner } from "./aquariumRoaming";
 import * as THREE from "three";
 import { makeTetra } from "./aquariumFish";
 import { currentX, currentZ } from "./aquariumCurrent";
@@ -10,7 +11,7 @@ const FOOD_LIMIT = 18;
 
 type Fish = {
   p: THREE.Vector3; previous: THREE.Vector3; v: THREE.Vector3;
-  phase: number; cycle: number; length: number; target: number;
+  shoal:number; phase: number; cycle: number; length: number; target: number;
   q: THREE.Quaternion; escape: THREE.Vector3; alarm: number;
 };
 type Pellet = { p: THREE.Vector3; age: number; owner: number; grain: number; tilt: number };
@@ -32,7 +33,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       .195+Math.floor(i/6)*.035+Math.random()*.013,.136+Math.random()*.044);
     const v=new THREE.Vector3(.022+Math.random()*.013,0,0);
     const phase=Math.random()*Math.PI*2;
-    return {p,previous:p.clone(),v,q:new THREE.Quaternion(),phase,cycle:phase, escape:new THREE.Vector3(), alarm:0,
+    return {p,shoal:i%3,previous:p.clone(),v,q:new THREE.Quaternion(),phase,cycle:phase, escape:new THREE.Vector3(), alarm:0,
       length:(.030+Math.random()*.014)/1.38,target:-1};
   });
   const food: Pellet[]=Array.from({length:FOOD_LIMIT},()=>({
@@ -121,6 +122,9 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
     return .087+.055*THREE.MathUtils.smoothstep(Math.abs(x),.15,.33)
       +.033*(1-THREE.MathUtils.smoothstep(z,.08,.17));
   }
+  const shoals=fish.slice(0,3).map(f=>({destination:f.p.clone(),expires:0}));
+  const roam=createSwimPlanner(new THREE.Vector3(-.34,.14,-.11),new THREE.Vector3(.34,.38,.182),
+    (p,r)=>p.y<floor(p.x,p.z)+r || obstacles.some(box=>box.distanceToPoint(p)<r));
   function notify(){
     const count=food.reduce((n,p)=>n+Number(p.age>=0),0);
     const canFeed=simTime>=nextFeed&&count<=FOOD_LIMIT-8;
@@ -182,7 +186,18 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       if(owner>=0){p.owner=owner;fish[owner].target=i;}
     }
     for(const f of fish) f.previous.copy(f.p);
-    const sweep=.188*Math.sin(simTime*.17)+.031*Math.sin(simTime*.40);
+    for(let i=0;i<shoals.length;i++){
+      const shoal=shoals[i],leader=fish[i];
+      if(i>0){
+        shoal.destination.copy(shoals[0].destination);
+        shoal.destination.x+=.048*Math.sin(simTime*.18+i*2);
+        shoal.destination.z+=.028*Math.cos(simTime*.22+i*2);
+        continue;
+      }
+      if(simTime<shoal.expires && leader.p.distanceToSquared(shoal.destination)>.035**2)continue;
+      roam(leader.p,.015,shoal.destination);
+      shoal.expires=simTime+7+Math.random()*8;
+    }
     for(const f of fish){
       force.set(0,0,0);center.set(0,0,0);align.set(0,0,0);
       let neighbours=0;
@@ -197,10 +212,11 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
         force.addScaledVector(center.multiplyScalar(1/neighbours).sub(f.p),.93);
         force.addScaledVector(align.multiplyScalar(1/neighbours).sub(f.v),.78);
       }
-      look.set(sweep+.058*Math.sin(f.phase+simTime*.51),
-        .235+.037*Math.sin(f.phase+simTime*.34)+.024*Math.sin(simTime*.16),
-        .147+.032*Math.sin(f.phase+simTime*.31));
-      force.addScaledVector(look.sub(f.p),.51);
+      look.copy(shoals[f.shoal].destination);
+      look.x+=.027*Math.sin(f.phase+simTime*.31);
+      look.y+=.016*Math.sin(f.phase+simTime*.43);
+      look.z+=.015*Math.cos(f.phase+simTime*.37);
+      force.addScaledVector(look.sub(f.p),1.02);
       const target=f.target>=0?food[f.target]:undefined;
       if(target){
         delta.subVectors(target.p,f.p);
@@ -212,7 +228,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       force.addScaledVector(f.escape, .75 * f.alarm);
       const minY=floor(f.p.x,f.p.z)+.018;
       force.y+=Math.max(0,minY+.032-f.p.y)*5-Math.max(0,f.p.y-.374)*7;
-      force.z+=Math.max(0,.112-f.p.z)*5-Math.max(0,f.p.z-.178)*5;
+      force.z+=Math.max(0,-.105-f.p.z)*5-Math.max(0,f.p.z-.178)*5;
       force.x-=Math.sign(f.p.x)*Math.max(0,Math.abs(f.p.x)-.27)*6;
       ahead.copy(f.p).addScaledVector(f.v,.34);
       for(const box of obstacles){
@@ -232,7 +248,7 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       f.p.addScaledVector(f.v,STEP);
       f.p.x=THREE.MathUtils.clamp(f.p.x,-.375,.375);
       f.p.y=THREE.MathUtils.clamp(f.p.y,minY,.393);
-      f.p.z=THREE.MathUtils.clamp(f.p.z,.100,.192);
+      f.p.z=THREE.MathUtils.clamp(f.p.z,-.12,.192);
       for(const box of obstacles){
         if(box.containsPoint(f.p)){
           f.p.copy(f.previous);

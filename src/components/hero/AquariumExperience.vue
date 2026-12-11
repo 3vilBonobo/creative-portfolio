@@ -1,24 +1,40 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { assetUrl } from "../../services/assetUrl";
 
 const open = ref(false);
 const canvasHost = ref<HTMLElement>();
 const closeButton = ref<HTMLButtonElement>();
-const feedButton = ref<HTMLButtonElement>();
+const dialog = ref<HTMLElement>();
 const hotspot = ref<SVGElement>();
 const status = ref<"loading" | "ready" | "still">("loading");
 const progress = ref(0);
-const poster = assetUrl("/hero/aquarium/runtime/poster.jpg");
+const tanks = {
+  freshwater: { name: "Freshwater", poster: assetUrl("/hero/aquarium/runtime/poster.jpg"), alt: "Driftwood and moss over stone banks" },
+  reef: { name: "Cyber Reef", poster: assetUrl("/hero/aquarium/reef/poster.jpg"), alt: "Coral arches around a submerged research station" },
+};
+type Tank = keyof typeof tanks;
+const selected = ref<Tank | null>(null);
+const otherTank = computed<Tank>(() => selected.value === "reef" ? "freshwater" : "reef");
 let opener: HTMLElement | SVGElement | null = null;
 const foodCount = ref(0);
 const canFeed = ref(false);
-let feed: (() => void) | undefined;
+const foodKind = ref<import("../../services/reefSchool").ReefFood>("pellets");
+const placingFood = ref(false);
+const reefFoods = { pellets:"Pellets", flakes:"Flakes", tablets:"Sinking tablets" } as const;
+function serve(kind: keyof typeof reefFoods) {
+  if(!canFeed.value)return;
+  foodKind.value=kind;
+  placingFood.value=true;
+  feed?.(kind);
+}
+let feed: ((kind: typeof foodKind.value) => void) | undefined;
 
 function showAquarium() {
   if (open.value) return;
   const active = document.activeElement;
   opener = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
+  selected.value = null;
   open.value = true;
 }
 
@@ -33,14 +49,17 @@ function onKeydown(event: KeyboardEvent) {
     hideAquarium();
   } else if (event.key === "Tab") {
     if (event.defaultPrevented) return;
-    event.preventDefault();
-    const next = feedButton.value && document.activeElement === closeButton.value
-      ? feedButton.value : closeButton.value;
-    next?.focus();
+    const buttons = Array.from(dialog.value?.querySelectorAll<HTMLElement>("button, select") ?? []);
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next = index + (event.shiftKey ? -1 : 1);
+    if (next < 0 || next >= buttons.length) {
+      event.preventDefault();
+      buttons[event.shiftKey ? buttons.length - 1 : 0]?.focus();
+    }
   }
 }
 
-watch(open, async (isOpen, _, onCleanup) => {
+watch([open, selected], async ([isOpen, tank], _, onCleanup) => {
   document.body.classList.toggle("aquarium-is-open", isOpen);
   if (!isOpen) {
     await nextTick();
@@ -49,6 +68,7 @@ watch(open, async (isOpen, _, onCleanup) => {
     return;
   }
   status.value = "loading";
+  placingFood.value = false;
   progress.value = 0;
   foodCount.value = 0;
   canFeed.value = false;
@@ -56,8 +76,10 @@ watch(open, async (isOpen, _, onCleanup) => {
   let dispose: (() => void) | undefined;
   onCleanup(() => { cancelled = true; feed = undefined; dispose?.(); });
   await nextTick();
-  if (cancelled || !canvasHost.value) return;
-  closeButton.value?.focus();
+  if (cancelled) return;
+  if (!tank) { dialog.value?.querySelector<HTMLButtonElement>(".tank-choice")?.focus(); return; }
+  if (!canvasHost.value) return;
+  dialog.value?.querySelector<HTMLButtonElement>(".tank-switch")?.focus();
   try {
     const { mountAquarium } = await import("../../services/aquariumRuntime");
     if (cancelled || !canvasHost.value) return;
@@ -69,7 +91,11 @@ watch(open, async (isOpen, _, onCleanup) => {
         if (cancelled) return;
         foodCount.value=count;
         canFeed.value=available;
-      }, percent => { if (!cancelled) progress.value = percent; });
+        if(!available)placingFood.value=false;
+      }, percent => { if (!cancelled) progress.value = percent; }, tank, () => {
+        if(!placingFood.value)return false;
+        return foodKind.value;
+      });
     feed=mounted.feed;
     const host=canvasHost.value;
     if(import.meta.env.DEV) Object.assign(host,{inspectAquarium:mounted.inspect});
@@ -120,21 +146,31 @@ defineExpose({ open, show: showAquarium });
       <g class="aquarium-hotspot__label"><rect x="1330" y="694" width="120" height="28"/><text x="1390" y="712" text-anchor="middle">Open aquarium</text></g>
     </g>
   </svg>
-  <Teleport to="body"><Transition name="aquarium-reveal"><div v-if="open" class="aquarium-app" role="dialog" aria-modal="true" aria-label="Interactive 3D aquarium">
-    <div class="aquarium-app__tank">
-      <Transition name="tank-fade"><img v-if="status !== 'ready'" class="aquarium-app__poster" :src="poster" alt="Freshwater aquascape with driftwood, moss and stone banks" /></Transition>
+  <Teleport to="body"><Transition name="aquarium-reveal"><div v-if="open" ref="dialog" class="aquarium-app" role="dialog" aria-modal="true" aria-label="Interactive 3D aquarium">
+    <div v-if="!selected" class="tank-choices">
+      <button v-for="(tank, key) in tanks" :key="key" class="tank-choice" type="button" @click="selected = key">
+        <i class="tank-choice__icon" aria-hidden="true" :class="key" :style="{ backgroundImage: `url(${assetUrl('/hero/aquarium/tank-icons.webp')})` }" /><span>{{ tank.name }} ↗</span>
+      </button>
+    </div>
+    <div v-else :key="selected" class="aquarium-app__tank" :class="{ 'reef-tank': selected === 'reef' }">
+      <Transition name="tank-fade"><img v-if="status !== 'ready'" class="aquarium-app__poster" :src="tanks[selected].poster" :alt="tanks[selected].alt" /></Transition>
       <div ref="canvasHost" class="aquarium-app__canvas" :class="{ 'is-ready': status === 'ready' }" />
       <Transition name="tank-fade"><div v-if="status === 'loading'" class="tank-loader" role="progressbar" aria-label="Loading aquarium" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
         <div class="tank-gauge" :style="{ '--fill': progress + '%' }"><strong>{{ progress }}%</strong></div>
       </div></Transition>
     </div>
     <header class="aquarium-app__header">
-      <div><p>Living system · Tank 05</p><h2>Neon reef</h2></div>
+      <div><p>Living system</p><h2>{{ selected ? tanks[selected].name : "Choose aquarium" }}</h2></div>
       <button ref="closeButton" type="button" @click="hideAquarium">Exit aquarium <span aria-hidden="true">×</span></button>
     </header>
-    <div class="aquarium-app__guidance">
-      <button v-if="status === 'ready'" ref="feedButton" class="aquarium-app__feed" type="button" :aria-disabled="!canFeed" @click="canFeed && feed?.()">Feed fish</button>
-      <span role="status">{{ status === 'loading' ? 'Loading the aquascape…' : status === 'still' ? 'Still view · 3D unavailable on this device' : foodCount ? `${foodCount} food pellets drifting` : 'Drag to orbit · scroll or pinch to zoom' }}</span>
+    <div v-if="selected" class="aquarium-app__guidance">
+      <div class="tank-actions"><button type="button" class="aquarium-app__feed tank-switch" @click="selected = otherTank">Visit {{ tanks[otherTank].name }} ↗</button>
+      <template v-if="status === 'ready' && selected === 'reef'">
+        <button v-for="(label,kind) in reefFoods" :key="kind" class="aquarium-app__feed" type="button"
+          :data-food="kind" :aria-pressed="placingFood && foodKind === kind" :disabled="!canFeed" @click="serve(kind)">{{ label }}</button>
+      </template>
+      <button v-else-if="status === 'ready'" class="aquarium-app__feed" type="button" :aria-disabled="!canFeed" @click="canFeed && feed?.('pellets')">Feed fish</button></div>
+      <span role="status">{{ status === 'loading' ? 'Loading the aquascape…' : status === 'still' ? 'Still view · 3D unavailable on this device' : placingFood ? 'Tap open water to place food · each button scatters a new serving' : foodCount ? `${foodCount} food pieces in the tank` : 'Drag to orbit · scroll or pinch to zoom' }}</span>
     </div>
   </div></Transition></Teleport>
 </template>

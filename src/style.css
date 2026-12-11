@@ -6945,6 +6945,40 @@ body.aquarium-is-open {
   height: 100%;
   object-fit: contain;
 }
+.aquarium-app__tank.reef-tank {
+  width: min(97vw, calc((100dvh - clamp(8rem, 29dvh, 16rem)) * 1.6));
+  aspect-ratio: 1.6;
+}
+.tank-choices {
+  width: min(36rem, 88vw);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.5rem);
+  z-index: 2;
+}
+.tank-choice {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #87b2a1;
+  background: #0c2123;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+.tank-choice__icon { display: block; margin: auto; width: clamp(5rem, 19vh, 12rem); aspect-ratio: 1; background-size: 200% auto; background-position: left center; }
+.tank-choice__icon.reef { background-position: right center; }
+.tank-choice span {
+  display: block;
+  padding: .8rem 1rem;
+  font: 600 clamp(.85rem, 2vw, 1.2rem) "IBM Plex Mono", monospace;
+}
+.tank-choice:focus-visible { outline: 3px solid #8fffc8; outline-offset: 3px; }
+.tank-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.tank-actions button[aria-pressed="true"] { border-color: #9af9cf; background: #18453d; }
+@media (max-width: 560px) and (orientation: portrait) {
+  .tank-choices { width: min(78vw, 42vh); grid-template-columns: 1fr; }
+}
 .tank-loader {
   position: absolute;
   inset: 0;
