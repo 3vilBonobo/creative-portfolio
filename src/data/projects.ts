@@ -274,6 +274,29 @@ export const projects: Project[] = [
       "A Greek-language orthodontic-practice website with treatments, patient information, clinics and contact details.",
   },
   {
+    id: "petri-dish-simulator",
+    title: "Artificial Life — Petri Dish",
+    displayTitle: "Petri Dish Simulator",
+    category: "creative",
+    featured: false,
+    shortDescription:
+      "Start with a single cell, scatter food across the dish and watch the population grow. Zoom in to follow one cell or speed up time to see generations pass.",
+    cardDescription:
+      "Feed virtual cells and watch them move and divide in an interactive petri dish.",
+    role: "Simulation and interactive frontend development",
+    technologies: ["JavaScript", "HTML"],
+    liveUrl: "https://3vilbonobo.github.io/petri-dish-simulator/",
+    repositoryUrl: "https://github.com/3vilBonobo/petri-dish-simulator",
+    preview: {
+      src: "/projects/petri-dish-simulator.webp",
+      width: 1440,
+      height: 900,
+      alt: "Translucent teal cells with pink nuclei clustered in a dark virtual petri dish",
+      source: "Petri Dish Simulator in Clean view",
+      kind: "browser",
+    },
+  },
+  {
     id: "athens-cyberpunk",
     title: "Athens Cyberpunk — Interactive Portfolio",
     displayTitle: "Building an Interactive Athens",

@@ -8,9 +8,10 @@ const professional = categoryProjects(projects, "professional", feature.id);
 const creative = categoryProjects(projects, "creative", feature.id);
 
 test("catalogue membership, counts, editorial order and featured deduplication", () => {
-  assert.equal(projects.length, 12);
+  assert.equal(projects.length, 14);
   assert.equal(professional.length, 5);
-  assert.equal(creative.length, 6);
+  assert.equal(creative.length, 8);
+  assert.equal(creative[0].id, "petri-dish-simulator");
   assert.deepEqual(
     professional,
     projects.filter((p) => p.category === "professional"),
@@ -36,7 +37,7 @@ test("default disclosure exposes one row per category at every column count", ()
 
 test("category expansion is independent and collapse restores the initial selection", () => {
   assert.deepEqual(projectDisclosure(professional, true, 3).visible, professional);
-  assert.equal(projectDisclosure(creative, false, 3).remaining, 3);
+  assert.equal(projectDisclosure(creative, false, 3).remaining, 5);
   assert.deepEqual(projectDisclosure(professional, false, 3).visible, professional.slice(0, 3));
 });
 
