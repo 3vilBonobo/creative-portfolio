@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import NeighbourhoodLife from "./NeighbourhoodLife.vue";
+import NeighbourhoodMoment from "./NeighbourhoodMoment.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useEnvironment } from "../../composables/useEnvironment";
 
@@ -12,6 +14,9 @@ interface Clue {
   y: number;
   text: string;
   nightText?: string;
+  label?: string;
+  width?: number;
+  height?: number;
 }
 
 interface Discovery {
@@ -134,13 +139,20 @@ const discoveries: Discovery[] = [
   },
 ];
 
-const opticalSpecks = [
-  { x: 18, y: 31, delay: "0s" },
-  { x: 81, y: 24, delay: "1.7s" },
-  { x: 73, y: 76, delay: "3.1s" },
-  { x: 36, y: 82, delay: "4.4s" },
-  { x: 56, y: 17, delay: "5.2s" },
-];
+const neighbourhood: Discovery = {
+  id: "neighbourhood",
+  kind: "city",
+  day: ASSET_ROOT + "/neighbourhood/plate.webp",
+  night: ASSET_ROOT + "/discoveries-v2/balconies-night.webp",
+  clues: [
+    { id: "game", label: "Rooftop players", x: 14, y: 24, width: 11, height: 9, text: "One die short. Check the pigeons." },
+    { id: "tram", label: "Hillside tram", x: 59, y: 13, width: 18, height: 6, text: "Next stop, the fish market." },
+    { id: "meal", label: "Balcony delivery", x: 83.3, y: 21.8, width: 18, height: 13, text: "She sent enough gemista for the whole building." },
+    { id: "sock", label: "Laundry robot", x: 22, y: 50, width: 9, height: 12, text: "The other sock has a tenant." },
+    { id: "garden", label: "Tomato garden", x: 40, y: 87, width: 12, height: 12, text: "Eight arms. One very small watering can." },
+    { id: "cat", label: "Balcony telescope", x: 83, y: 76, width: 10, height: 11, text: "How long has he been watching you?" },
+  ],
+};
 
 const { state } = useEnvironment();
 const open = ref(false);
@@ -176,8 +188,9 @@ const lightMode = computed<LightMode>(() =>
   state.value.timePhase === "night" || state.value.timePhase === "dusk" ? "night" : "day",
 );
 const selectionKey = computed<SelectionKey>(() => `${lightMode.value}-${kind.value}`);
+const living = computed(() => selectionKey.value === "day-city" && selection.value["day-city"] === "balconies");
 const currentDiscovery = computed(
-  () => discoveries.find(({ id }) => id === selection.value[selectionKey.value]) ?? discoveries[0],
+  () => living.value ? neighbourhood : discoveries.find(({ id }) => id === selection.value[selectionKey.value]) ?? discoveries[0],
 );
 const currentSource = computed(() => currentDiscovery.value[lightMode.value]);
 const currentPreview = computed(() => currentSource.value.replace("/discoveries-v2/", "/discoveries/"));
@@ -251,6 +264,7 @@ let menuOpener: HTMLElement | null = null;
 function showTelescope() {
   refreshDiscoveries();
   kind.value = "city";
+  if (lightMode.value === "day") selection.value["day-city"] = "balconies";
   resetLens();
   open.value = true;
 }
@@ -266,12 +280,41 @@ function chooseKind(next: DiscoveryKind) {
 }
 
 function nextSignal() {
-  const nextId = randomFor(kind.value, currentDiscovery.value.id);
+  const nextId = randomFor(kind.value, selection.value[selectionKey.value]);
   const ids = { ...selection.value };
   ids[`day-${kind.value}`] = nextId;
   ids[`night-${kind.value}`] = nextId;
   saveSelection(ids);
   resetLens();
+}
+
+function centerSubject(clue: Clue) {
+  if (!living.value || !eyepiece.value) return;
+  // Give edge subjects room to clear the controls when navigating by keyboard.
+  setZoom(Math.max(zoom.value, 2.6));
+  const size = eyepiece.value.clientWidth * zoom.value;
+  panX.value = renderedX.value = (0.5 - clue.x / 100) * size * IMAGE_OVERSCAN_X;
+  panY.value = renderedY.value = (0.5 - clue.y / 100) * size * IMAGE_OVERSCAN_Y;
+  clampPan();
+}
+
+function frameNeighbourhood() {
+  if (living.value && eyepiece.value) {
+    panX.value = renderedX.value = eyepiece.value.clientWidth * 0.39;
+    clampPan();
+  }
+}
+
+function leaveMoment() {
+  const id = activeClue.value?.id;
+  const previous = { x:panX.value, y:panY.value, zoom:zoom.value };
+  activeClue.value = null;
+  nextTick(() => {
+    dialog.value?.querySelector<HTMLButtonElement>('[data-subject="' + id + '"]')?.focus({ preventScroll: true });
+    zoom.value = previous.zoom;
+    renderedX.value = panX.value = previous.x;
+    renderedY.value = panY.value = previous.y;
+  });
 }
 
 function revealClue(clue: Clue) {
@@ -313,12 +356,12 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function panLimit(element: HTMLElement, nextZoom = zoom.value) {
-  const bounds = element.getBoundingClientRect();
+  // The lens scales up on entry. Its transformed bounds would clamp the opening pan.
   const overflowX = Math.max(0, IMAGE_OVERSCAN_X * nextZoom - 1);
   const overflowY = Math.max(0, IMAGE_OVERSCAN_Y * nextZoom - 1);
   return {
-    x: bounds.width * overflowX * 0.48,
-    y: bounds.height * overflowY * 0.48,
+    x: element.clientWidth * overflowX * 0.48,
+    y: element.clientHeight * overflowY * 0.48,
   };
 }
 
@@ -360,9 +403,13 @@ function onWheel(event: WheelEvent) {
   setZoom(zoom.value + (event.deltaY < 0 ? strength : -strength), anchor);
 }
 
+let pendingSubject: Clue | undefined;
 function onPointerDown(event: PointerEvent) {
   event.preventDefault();
   const element = event.currentTarget as HTMLElement;
+  pendingSubject = living.value && !pointers.size
+    ? neighbourhood.clues.find(({ id }) => id === (event.target as HTMLElement).dataset.subject)
+    : undefined;
   element.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   isDragging.value = true;
@@ -393,6 +440,7 @@ function onPointerMove(event: PointerEvent) {
     return;
   }
   if (pointers.size === 1 && dragOrigin) {
+    if (Math.hypot(event.clientX - dragOrigin.x, event.clientY - dragOrigin.y) > 6) pendingSubject = undefined;
     const limit = panLimit(lens);
     panX.value = clamp(dragOrigin.panX + event.clientX - dragOrigin.x, -limit.x, limit.x);
     panY.value = clamp(dragOrigin.panY + event.clientY - dragOrigin.y, -limit.y, limit.y);
@@ -400,6 +448,8 @@ function onPointerMove(event: PointerEvent) {
 }
 
 function onPointerUp(event: PointerEvent) {
+  if (pendingSubject && event.type === "pointerup" && living.value) revealClue(pendingSubject);
+  pendingSubject = undefined;
   const element = event.currentTarget as HTMLElement;
   if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
   pointers.delete(event.pointerId);
@@ -445,7 +495,8 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") {
     event.preventDefault();
     event.stopPropagation();
-    hideTelescope();
+    if (living.value && activeClue.value) leaveMoment();
+    else hideTelescope();
     return;
   }
 
@@ -479,6 +530,7 @@ function onFocusin(event: FocusEvent) {
 }
 
 watch(currentSource, () => {
+  nextTick(frameNeighbourhood);
   imageReady.value = false;
   previewFailed.value = false;
   detailFailed.value = false;
@@ -489,6 +541,7 @@ watch(open, async (isOpen) => {
   document.body.classList.toggle("telescope-is-open", isOpen);
   await nextTick();
   if (isOpen) {
+    frameNeighbourhood();
     closeButton.value?.focus();
   } else {
     (menuOpener?.isConnected ? menuOpener : trigger.value)?.focus();
@@ -562,7 +615,8 @@ defineExpose({ open, show: () => { menuOpener = document.activeElement as HTMLEl
         <div
           ref="eyepiece"
           class="telescope-app__eyepiece"
-          :class="{ 'is-dragging': isDragging, 'is-searching': zoom >= 1.55 }"
+          :style="living ? { overflow: 'clip' } : undefined"
+          :class="{ 'is-living': living, 'is-dragging': isDragging, 'is-searching': zoom >= 1.55 }"
           role="application"
           aria-label="Telescope lens. Click and drag to look around; use the wheel or pinch to zoom."
           @wheel.prevent.stop="onWheel"
@@ -572,7 +626,7 @@ defineExpose({ open, show: () => { menuOpener = document.activeElement as HTMLEl
           @pointercancel="onPointerUp"
         >
           <Transition name="telescope-source" mode="out-in">
-            <div :key="currentSource" class="telescope-app__scene" :style="imageStyle">
+            <div :key="currentSource" class="telescope-app__scene" :inert="living && !!activeClue" :style="imageStyle">
               <img
                 class="telescope-app__image telescope-app__image--preview"
                 :src="currentPreview"
@@ -592,19 +646,22 @@ defineExpose({ open, show: () => { menuOpener = document.activeElement as HTMLEl
                 @error="onDetailImageError"
                 @dragstart.prevent
               />
+              <NeighbourhoodLife v-if="living" v-show="!activeClue" />
               <template v-if="!imageStatusText">
                 <button
                   v-for="clue in currentDiscovery.clues"
                   :key="clue.id"
                   class="telescope-app__clue"
-                  :class="{ 'is-found': clueIsFound(clue) }"
-                  :style="{ left: `${clue.x}%`, top: `${clue.y}%` }"
+                  :class="{ 'is-found': clueIsFound(clue), 'focus-target': living }"
+                  :style="{ left: `${clue.x}%`, top: `${clue.y}%`, width: clue.width && clue.width + '%', height: clue.height && clue.height + '%', scale: living ? '1' : undefined }"
                   type="button"
-                  aria-label="Inspect a faint signal"
-                  @pointerdown.stop
+                  :aria-label="clue.label || 'Inspect a faint signal'"
+                  :data-subject="clue.id"
+                  @focus="centerSubject(clue)"
+                  @pointerdown="!living && $event.stopPropagation()"
                   @click.stop="revealClue(clue)"
                 >
-                  <span aria-hidden="true" />
+                  <span v-if="!living" aria-hidden="true" />
                 </button>
               </template>
             </div>
@@ -615,24 +672,19 @@ defineExpose({ open, show: () => { menuOpener = document.activeElement as HTMLEl
           </p>
 
           <div class="telescope-app__scan" aria-hidden="true" />
-          <div class="telescope-app__specks" aria-hidden="true">
-            <i
-              v-for="(speck, index) in opticalSpecks"
-              :key="index"
-              :style="{ left: `${speck.x}%`, top: `${speck.y}%`, animationDelay: speck.delay }"
-            />
-          </div>
+
           <div class="telescope-app__reticle" aria-hidden="true"><i /><i /></div>
 
+          <NeighbourhoodMoment v-if="living && activeClue" :id="activeClue.id" :caption="activeClue.text" @close="leaveMoment" />
           <Transition name="telescope-clue">
-            <aside v-if="activeClue" class="telescope-app__clue-card" aria-live="polite">
+            <aside v-if="activeClue && !living" class="telescope-app__clue-card" aria-live="polite">
               <small>Anomaly logged</small>
               <p>{{ activeClueText }}</p>
               <button type="button" aria-label="Close anomaly message" @pointerdown.stop @click.stop="activeClue = null">×</button>
             </aside>
           </Transition>
 
-          <div class="telescope-app__zoom" aria-label="Zoom controls" @pointerdown.stop>
+          <div v-if="!living || !activeClue" class="telescope-app__zoom" aria-label="Zoom controls" @pointerdown.stop>
             <button
               type="button"
               aria-label="Zoom out"
@@ -692,9 +744,50 @@ defineExpose({ open, show: () => { menuOpener = document.activeElement as HTMLEl
         </nav>
 
         <p class="telescope-app__hint">
-          Drag to scan · wheel or pinch up to 6× · inspect the faint blinking anomalies
+          Drag to scan · wheel or pinch up to 6× · {{ living ? 'inspect movement · scroll back to return' : 'inspect the faint blinking anomalies' }}
         </p>
       </div>
     </Transition>
   </Teleport>
 </template>
+
+<style scoped>
+.is-living:not(.is-dragging) { cursor:crosshair }
+.is-living .focus-target {
+  border-radius:0;
+  outline:none;
+  opacity:1;
+  cursor:crosshair;
+}
+.focus-target::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  --line:linear-gradient(currentColor,currentColor);
+  background:
+    var(--line) top left, var(--line) top right,
+    var(--line) bottom left, var(--line) bottom right,
+    var(--line) top left, var(--line) top right,
+    var(--line) bottom left, var(--line) bottom right;
+  background-repeat:no-repeat;
+  --stroke:calc(1.25px * var(--inverse-zoom));
+  --tip:min(11%,calc(16px * var(--inverse-zoom)));
+  background-size:var(--tip) var(--stroke),var(--tip) var(--stroke),var(--tip) var(--stroke),var(--tip) var(--stroke),
+    var(--stroke) var(--tip),var(--stroke) var(--tip),var(--stroke) var(--tip),var(--stroke) var(--tip);
+  color:#ffe2a2;
+  filter:drop-shadow(0 1px 1px #20150d);
+  opacity:0;
+  transform:scale(1.22);
+  transition:opacity .16s,transform .28s ease-out;
+}
+.is-living:not(.is-dragging) .focus-target:is(:hover,:focus-visible)::after {
+  opacity:1;
+  transform:none;
+  backdrop-filter:contrast(1.055);
+  mask-image:radial-gradient(ellipse,#000 38%,#000e 70%,#000 100%);
+}
+.is-dragging .focus-target { cursor:grabbing }
+.is-dragging .focus-target::after { transition:none }
+@media(prefers-reduced-motion:reduce) { .focus-target::after { transition:none } }
+</style>
