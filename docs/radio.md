@@ -12,7 +12,16 @@ Edit `PLAYLIST` in `src/data/radio.ts`. Track order determines the initial queue
 Each new song needs a stable ID, display title and duration in seconds.
 Place matching `<id>.mp3` and `<id>.jpg` files in `public/audio/afterhours/`.
 And Still I Call retains its existing MP3 path. Covers come from the supplied
-audio files. The progress bars are decorative and the playhead follows media time.
+audio files. The seek bar shows the live audio spectrum while playing and fills with progress.
+Reduced motion keeps the bars static. The mini-player has Previous and Next controls.
+
+## Lyrics
+
+The Lyrics tab uses manually scrollable text from the MP3 tags in
+`src/data/afterhoursLyrics.ts`. The source has no line timestamps.
+Use the same stable ID as the track catalogue and separate verses with blank lines.
+Production directions are omitted. Electronic Sunset is instrumental and uses
+a null lyricist. The Lyrics tab follows track changes and resets to the top.
 
 Original tracks use Irinella Boutsika as artist and lyricist. For the three
 remixes, the player identifies Irinella Boutsika as remixer and separately

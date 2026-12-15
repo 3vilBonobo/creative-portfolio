@@ -1,12 +1,13 @@
+import { lyricsById } from "./afterhoursLyrics.ts";
 import type { Track } from "../types/radio";
 import { assetUrl } from "../services/assetUrl.ts";
 
 export const ARTIST = "Irinella Boutsika";
 
-function song(id: string, title: string, duration: number, lyrics = ARTIST, composer?: string): Track {
+function song(id: string, title: string, duration: number, lyricist: string | null = ARTIST, composer?: string): Track {
   const base = assetUrl("/audio/afterhours/" + id);
   return {
-    id, title, duration, lyrics, composer, artwork: base + ".jpg",
+    id, title, duration, lyricist, lyrics: lyricsById[id], composer, artwork: base + ".jpg",
     src: id === "and-still-i-call"
       ? assetUrl("/audio/radio/404-fm/And still I call (Remix) (Remix) (Remastered).mp3")
       : base + ".mp3",
@@ -15,7 +16,7 @@ function song(id: string, title: string, duration: number, lyrics = ARTIST, comp
 
 export const PLAYLIST = [
   song("and-still-i-call", "And Still I Call", 339),
-  song("electronic-sunset", "Electronic Sunset", 195),
+  song("electronic-sunset", "Electronic Sunset", 195, null),
   song("soft-damage", "Soft Damage", 182),
   song("tiefer", "Tiefer", 217),
   song("we-become", "We Become", 290),

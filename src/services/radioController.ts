@@ -1,6 +1,7 @@
 import type { RadioState, Track } from "../types/radio";
 
 interface RadioOptions {
+  beforePlay?: (media: HTMLAudioElement) => void;
   createAudio: () => HTMLAudioElement;
   storage?: Pick<Storage, "getItem" | "setItem">;
   baseUrl: string;
@@ -98,6 +99,7 @@ export function createRadioController(playlist: readonly Track[], options: Radio
     const attempt = ++operation, session = generation;
     publish();
     try {
+      options.beforePlay?.(media);
       await media.play();
       if (disposed || session !== generation || attempt !== operation) return;
       if (!wanted) { media.pause(); return; }

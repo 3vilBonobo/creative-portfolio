@@ -1,11 +1,14 @@
 import { computed, inject, onBeforeUnmount, provide, readonly, shallowRef, type InjectionKey } from "vue";
+import { createMusicMeter } from "../services/musicMeter";
 import { PLAYLIST } from "../data/radio";
 import { createRadioController } from "../services/radioController";
 
 function createRadio() {
   let storage: Storage | undefined;
   try { storage = window.localStorage; } catch { /* Optional preferences. */ }
+  const meter = createMusicMeter();
   const controller = createRadioController(PLAYLIST, {
+    beforePlay: meter.connect,
     createAudio: () => {
       const media = new Audio();
       media.hidden = true; media.dataset.athensRadio = "";
@@ -36,11 +39,11 @@ function createRadio() {
   }
   return {
     state: readonly(state), track, busy, playing, audible, statusLabel, opened: readonly(opened), discovered: readonly(discovered), playlist: PLAYLIST,
-    ...controller,
+    ...controller, meter,
     show() { discovered.value = true; if (!opened.value) { opener = document.activeElement; opened.value = true; } },
     hide,
     close() { controller.stop(); discovered.value = false; hide(); },
-    dispose() { unsubscribe(); controller.dispose(); },
+    dispose() { unsubscribe(); controller.dispose(); meter.dispose(); },
   };
 }
 type Radio = ReturnType<typeof createRadio>;

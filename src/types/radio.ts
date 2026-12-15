@@ -4,7 +4,8 @@ export interface Track {
   src: string;
   artwork: string;
   duration: number;
-  lyrics: string;
+  lyricist: string | null;
+  lyrics?: string;
   composer?: string;
 }
 

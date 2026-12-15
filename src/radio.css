@@ -1,95 +1,196 @@
 .radio-dialog,.radio-global {
-  --radio-accent:#ffbb94;
-  font:14px/1.4 Manrope,sans-serif;
-  color:#faf6f4;
+  --radio-accent:#ffccaa;
+  --quiet:#b4aeb9;
+  --rule:1px solid #fff2;
   color-scheme:dark;
+  color:#faf6f4;
+  font:14px/1.45 Manrope,sans-serif;
   accent-color:var(--radio-accent);
+  font-variant-numeric:tabular-nums;
 }
 .radio-dialog {
   box-sizing:border-box;
-  width:min(915px,96vw);
+  width:min(984px,95vw);
   max-width:none;
   max-height:94dvh;
-  padding:0;
   margin:auto;
-  border:1px solid #ffffff24;
-  border-radius:22px;
-  background:radial-gradient(ellipse at 14% 12%,#56364477,transparent 58%),#14141def;
-  box-shadow:0 40px 120px #000b;
+  padding:0;
   overflow:auto;
+  border:1px solid #ffffff30;
+  border-radius:24px;
+  background:linear-gradient(130deg,#201d24,#121217 66%);
+  box-shadow:inset 0 1px #ffffff0f,0 32px 120px #000b;
   scrollbar-width:thin;
 }
-.radio-dialog::backdrop {background:#080912bd;backdrop-filter:blur(14px)}
+.radio-dialog::backdrop {background:#08090ebd;backdrop-filter:blur(16px)}
 body:has(.radio-dialog[open]) {overflow:hidden}
 .radio-dialog :is(h2,h3,p) {margin:0;letter-spacing:normal;text-transform:none}
 .radio-dialog button,.radio-global button {
   font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;
   display:inline-flex;align-items:center;justify-content:center;min-width:44px;
-  min-height:44px;padding:0;flex-shrink:0;border-radius:12px;
+  min-height:44px;padding:0;flex-shrink:0;border-radius:50%;
+  transition:background .18s,color .18s;
 }
-.radio-dialog button:hover,.radio-global button:hover {background:#ffffff0d}
+:is(.radio-dialog,.radio-global) button:hover {background:#ffffff10;color:white}
 .radio-dialog button[aria-pressed=true] {color:var(--radio-accent);background:#ffbb9414}
-.radio-dialog :is(button,input):focus-visible,.radio-global button:focus-visible {outline:2px solid var(--radio-accent);outline-offset:-2px}
+:is(.radio-dialog,.radio-global) :is(button,input,[tabindex]):focus-visible {outline:2px solid var(--radio-accent);outline-offset:-2px}
 .radio-dialog svg,.radio-global svg {width:21px;height:21px;flex-shrink:0}
-.radio-heading {display:flex;align-items:center;padding:12px 20px 12px 28px;border-bottom:1px solid #ffffff17}
-.radio-heading h2 {display:flex;align-items:center;gap:10px;font:italic 600 26px Georgia,serif;letter-spacing:-1px;margin-right:auto}
+.radio-heading {display:flex;align-items:center;padding:11px 20px 11px 30px;border-bottom:var(--rule)}
+.radio-heading h2 {display:flex;align-items:center;gap:11px;font:italic 600 28px Georgia,serif;letter-spacing:-1.3px;margin-right:auto}
 .radio-heading h2 svg {color:var(--radio-accent);width:29px;height:29px}
-.radio-heading p {color:#cec2c9;font-size:12px;margin-right:24px}
-.radio-heading button,.radio-global .radio-close {font-size:25px}
-.ah-body {display:grid;grid-template-columns:42% 58%;grid-template-rows:minmax(0,auto)}
-.ah-now {display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 24px 12px;min-width:0}
-.ah-art {aspect-ratio:1;object-fit:cover;border-radius:6px;flex-shrink:0}
-.ah-now>.ah-art {width:min(100%,32vh,284px);border-radius:14px;box-shadow:0 14px 35px #09071170}
-.ah-info {margin:20px 0 8px;min-height:110px}
-.ah-info h3 {font-size:23px;font-weight:650;line-height:1.2}
-.radio-dialog small {font:10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:1px;color:var(--radio-accent)}
-.ah-info p {color:#c1b6c4;font-size:12px;margin-top:3px}
-.ah-info p:first-of-type {color:var(--radio-accent);font-size:14px;margin:6px 0 9px}
-.ah-seek,.ah-transport,.ah-volume {display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.ah-seek {font:11px "IBM Plex Mono",monospace;color:#c5bdce}
+.radio-heading p {color:#c3bbc6;font-size:12px;margin-right:28px}
+.radio-heading button,.radio-global .radio-close {font:300 24px/1 Manrope,sans-serif;color:#d4cdd5}
+.ah-body {display:grid;grid-template-columns:44% 56%}
+.ah-now {
+  min-width:0;display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:clamp(20px,4vh,42px) 32px 16px;
+  background:linear-gradient(150deg,#52344155,transparent 70%);
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.ah-art {aspect-ratio:1;object-fit:cover;border-radius:7px;flex-shrink:0}
+.ah-cover {position:relative;width:min(94%,max(168px,calc(94dvh - 416px)),314px);aspect-ratio:1}
+.ah-cover .ah-art {
+  width:100%;height:100%;border-radius:16px;display:block;
+  box-shadow:0 1px 0 #ffffff32,0 20px 45px -8px #0009;
+}
+.ah-glow {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;
+  filter:blur(48px) saturate(1.7);opacity:.32;transform:scale(1.24);
+}
+.ah-info {margin:24px 0 4px;min-height:103px}
+.ah-info h3 {font-size:clamp(21px,2vw,26px);font-weight:650;line-height:1.2;letter-spacing:-.035em}
+.radio-dialog small {font:10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--radio-accent)}
+.ah-info p {color:#c3bdc7;font-size:12px;margin-top:3px}
+.ah-info p:first-of-type {color:var(--radio-accent);font-size:14px;margin:6px 0 8px}
+.ah-seek,.ah-transport,.ah-volume {display:flex;align-items:center;justify-content:center;gap:9px;width:100%}
+.ah-seek {font:11px "IBM Plex Mono",monospace;color:#d2cbd4}
 .ah-seek label {position:relative;flex:1}
 .ah-seek svg {width:100%;height:34px;position:absolute;top:5px;left:0;pointer-events:none}
 .ah-seek input {display:block;position:relative;appearance:none;background:transparent;width:100%;height:44px;cursor:pointer;margin:0}
 .ah-seek input:disabled {opacity:0;cursor:default}
-.ah-seek input::-webkit-slider-thumb {appearance:none;width:3px;height:34px;background:#ffe4ca}
-.ah-seek input::-moz-range-thumb {width:3px;height:34px;background:#ffe4ca;border:none}
-.ah-transport .ah-play {color:#251721;background:var(--radio-accent);width:58px;height:58px;border-radius:50%}
-.ah-transport .ah-play:hover {background:#ffcfb4}
+.ah-seek input::-webkit-slider-thumb {appearance:none;width:2px;height:34px;background:#ffe4ca}
+.ah-seek input::-moz-range-thumb {width:2px;height:34px;background:#ffe4ca;border:none}
+.ah-transport {margin-top:7px}
+.ah-transport .ah-play,.radio-global .ah-mini-play {color:#291b17;background:var(--radio-accent);box-shadow:0 4px 24px #ffae781c,inset 0 1px 1px #fff9}
+.ah-transport .ah-play {width:60px;height:60px}
+.ah-transport .ah-play:hover,.radio-global .ah-mini-play:hover {background:#ffdec3;color:#251721}
 .ah-play svg {width:30px;height:30px}
-.ah-volume {gap:0}
+.ah-volume {gap:0;color:var(--quiet);margin-top:5px}
 .ah-volume svg {width:17px}
-.ah-volume input {width:110px;height:4px;cursor:pointer}
-.ah-list {min-width:0;min-height:0;contain:size;display:flex;flex-direction:column;background:#08091342;border-left:1px solid #ffffff12;padding:22px 18px 14px}
-.ah-list h3 {display:flex;align-items:center;justify-content:space-between;font-size:17px;padding:0 12px 14px}
-.ah-list span,.ah-keys {font:11px "IBM Plex Mono",monospace;color:#bbb5c6}
-.ah-rows {overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;height:0;flex:1 1 0px;min-height:0}
-.ah-rows button {display:grid;width:100%;grid-template-columns:20px 38px 1fr auto;gap:12px;padding:8px 12px;text-align:left}
-.ah-rows .ah-art {width:38px;height:38px}
-.ah-rows small {margin-left:4px}
+.ah-volume input {width:114px;height:4px;cursor:pointer}
+.ah-list {
+  min-width:0;min-height:0;contain:size;display:flex;flex-direction:column;
+  background:#08090e4d;border-left:var(--rule);padding:10px 20px 0;
+}
+.ah-tabs {display:flex;align-items:center;gap:22px;border-bottom:var(--rule);padding:0 8px;margin-bottom:10px}
+.ah-tabs button {position:relative;border-radius:0;font-size:16px;font-weight:600;min-height:54px;color:var(--quiet)}
+.ah-tabs button:hover {background:none}
+.ah-tabs button[aria-selected=true] {color:#fff}
+.ah-tabs button[aria-selected=true]::after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--radio-accent)}
+.ah-tabs span,.ah-rows span,.ah-keys span {font:11px "IBM Plex Mono",monospace;color:var(--quiet)}
+.ah-tabs span,.ah-keys span {margin-left:auto}
+.ah-rows,.ah-lyrics {
+  flex:1 1 0;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;
+}
+.ah-rows button {display:grid;width:100%;grid-template-columns:20px 40px 1fr auto;gap:14px;padding:8px 14px;text-align:left;border-radius:11px}
+.ah-rows .ah-art {width:40px;height:40px}
 .ah-rows b {font-weight:550;font-size:14px}
-.ah-rows button[aria-current] {background:#ffb88d19;color:var(--radio-accent)}
-.ah-keys {display:flex;align-items:center;gap:7px;padding:12px 12px 4px;cursor:pointer}
+.ah-rows small {margin-left:5px}
+.ah-rows button[aria-current] {background:linear-gradient(100deg,#ffc69d21,#ffbc8f0b);color:var(--radio-accent);box-shadow:inset 0 0 0 1px #ffccaa1a}
+.ah-rows button[aria-current] span {color:inherit}
+.ah-keys {display:flex;align-items:center;gap:8px;margin-top:10px;border-top:var(--rule);font-size:11px;color:var(--quiet);cursor:pointer;padding:15px 8px}
+.ah-keys input {margin:0}
+.ah-lyrics {padding:15px 16px 36px}
+.ah-lyrics h3 {font-size:22px;letter-spacing:-.03em}
+.ah-lyrics .ah-byline {font-size:13px;color:var(--radio-accent);margin:5px 0 26px}
+.ah-lyrics div p {font:20px/1.65 Georgia,serif;white-space:pre-line;margin-bottom:1.2em;color:#f7eee9}
+.ah-instrumental {display:flex;align-items:center;gap:10px;padding-top:20px;color:var(--radio-accent)}
+.ah-meter {display:inline-flex;align-items:center;justify-content:center;gap:2px;height:16px;width:18px}
+.ah-meter i {width:2px;height:100%;background:currentColor;border-radius:2px}
+.ah-meter i:nth-child(even) {height:60%}
 body:has(.mobile-office-menu[aria-expanded=true]) > .radio-global {display:none}
-.radio-global {position:fixed;z-index:85;top:calc(max(1rem,env(safe-area-inset-top)) + 3.25rem);right:max(1rem,env(safe-area-inset-right));display:flex;align-items:center;gap:2px;padding:5px 7px;background:#17171ef5;border:1px solid #ffffff24;border-radius:15px;box-shadow:0 8px 30px #0005;max-width:calc(100vw - 2rem)}
-.radio-global .radio-global__open {flex-shrink:1;gap:9px;justify-content:flex-start;padding-right:6px;text-align:left;min-width:0}
-.radio-global .ah-art {width:36px;height:36px}
-.radio-global__open span {font-size:12px;max-width:146px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.radio-global small {display:block;font-size:10px;color:var(--radio-accent);margin-top:3px}
+.radio-global {
+  position:fixed;z-index:85;top:calc(max(1rem,env(safe-area-inset-top)) + 3.25rem);right:max(1rem,env(safe-area-inset-right));
+  display:flex;align-items:center;padding:8px 7px 8px 10px;overflow:hidden;
+  background:linear-gradient(120deg,#29232ded,#14141af7);backdrop-filter:blur(22px);
+  box-sizing:border-box;border:1px solid #ffffff30;border-radius:18px;
+  box-shadow:0 10px 35px #0006;max-width:calc(100vw - 2rem);
+}
+.radio-global::after {content:"";position:absolute;bottom:0;left:0;height:2px;width:var(--progress);background:var(--radio-accent)}
+.radio-global .radio-global__open {flex-shrink:1;gap:10px;justify-content:flex-start;padding-right:10px;text-align:left;min-width:0;border-radius:8px}
+.radio-global .ah-art {width:40px;height:40px}
+.radio-global__open>span {font-size:12px;font-weight:600;max-width:148px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.radio-global small {display:flex;align-items:center;gap:5px;font:10px/1.5 Manrope,sans-serif;color:var(--radio-accent);margin-top:2px}
+.radio-global .ah-meter {height:10px;width:12px;gap:1px}
+.radio-global svg {width:18px;height:18px}
+.radio-global .ah-mini-play {min-width:40px;min-height:40px}
+@keyframes ah-pulse {to {transform:scaleY(.22)}}
+@keyframes ah-breathe {to {transform:scale(1.48) translateY(3%);opacity:.52}}
+@keyframes ah-arrive {from {opacity:.55;transform:translateY(4px)}}
+@media(prefers-reduced-motion:no-preference) {
+  .is-playing .ah-meter i {animation:ah-pulse .48s ease-in-out infinite alternate}
+  .is-playing .ah-meter i:nth-child(2) {animation-duration:.32s}
+  .is-playing .ah-meter i:nth-child(3) {animation-delay:-.35s}
+  .is-playing .ah-meter i:nth-child(4) {animation-duration:.64s}
+  .is-playing .ah-glow {animation:ah-breathe 4s ease-in-out infinite alternate}
+  .ah-cover .ah-art {animation:ah-arrive .32s ease-out}
+}
 @media(max-width:760px) {
-  .radio-heading {padding:5px 10px 5px 16px;position:sticky;top:0;z-index:2;background:#211c27}
+  .radio-dialog {width:calc(100% - 18px);max-height:96dvh;border-radius:18px}
+  .radio-heading {padding:4px 8px 4px 16px}
+  .radio-heading h2 {font-size:23px}
   .radio-heading p {display:none}
-  .ah-body {display:block}
-  .ah-now {padding:14px 16px 0}
-  .ah-now>.ah-art {width:min(45vw,22dvh)}
-  .ah-info {margin:12px 0 0;min-height:86px}
-  .ah-info h3 {font-size:20px}
-  .ah-info p:first-of-type {margin:4px 0}
-  .ah-transport {gap:4px}
-  .ah-list {contain:none;padding:14px 8px;border:0}
-  .ah-rows {height:auto;flex:none;overflow:visible}
-  .ah-rows button {gap:7px;padding:6px}
+  .ah-body {display:flex;flex-direction:column;height:min(810px,calc(96dvh - 56px));min-height:440px}
+  .ah-now {display:grid;grid-template-columns:clamp(78px,24vw,120px) 1fr;gap:0 15px;padding:18px 16px 6px;flex-shrink:0;text-align:left}
+  .ah-cover {width:100%}
+  .ah-cover .ah-art {border-radius:11px}
+  .ah-info {margin:0;min-height:0}
+  .ah-info h3 {font-size:19px}
+  .ah-info p {font-size:11px}
+  .ah-info p:first-of-type {font-size:13px;margin:4px 0}
+  .ah-transport,.ah-seek,.ah-volume {grid-column:1/-1}
+  .ah-seek {margin-top:10px}
+  .ah-transport {gap:6px;margin:0}
+  .ah-transport .ah-play {width:52px;height:52px}
+  .ah-volume {margin:0}
+  .ah-list {flex:1;padding:0 10px;border:0;border-top:var(--rule)}
+  .ah-tabs {gap:16px;margin-bottom:5px}
+  .ah-tabs button {font-size:14px;min-height:46px}
+  .ah-tabs span,.ah-keys span {font-size:10px}
+  .ah-rows button {gap:8px;padding:6px;grid-template-columns:18px 36px 1fr auto}
+  .ah-rows .ah-art {width:36px;height:36px}
   .ah-rows b {font-size:13px}
-  .radio-global {top:calc(max(.5rem,env(safe-area-inset-top)) + 3.5rem);right:10px;max-width:calc(100vw - 20px)}
+  .ah-lyrics {padding:12px}
+  .ah-lyrics div p {font-size:18px}
+  .ah-keys {margin:4px 0 0;padding:10px 6px}
+  .radio-global {top:calc(max(.5rem,env(safe-area-inset-top)) + 3.5rem);right:8px;max-width:calc(100% - 16px)}
+  .radio-global .radio-global__open {gap:6px;padding-right:3px}
+  .radio-global .ah-art {width:34px;height:34px}
+}
+@media(max-width:390px) {
+  .radio-global .ah-art {width:30px;height:30px}
+  .radio-global small {font-size:9px;overflow:hidden}
+  .radio-global .ah-meter {flex-shrink:0}
+  .radio-global button:not(.radio-global__open) {min-width:40px}
+}
+@media(max-width:355px) {
+  .radio-global .ah-art,.ah-keys span {display:none}
+  .ah-tabs {gap:12px;padding:0 4px}
+  .ah-tabs span {font-size:9px}
+  .ah-info h3 {font-size:17px}
+}
+@media(max-height:650px) and (max-width:760px) {
+  .ah-now {padding:9px 12px 0}
+  .ah-seek {margin-top:0}
+  .ah-volume {height:35px}
+  .ah-keys {margin:0;padding:7px 5px}
+  .ah-lyrics h3 {font-size:18px}
+  .ah-lyrics .ah-byline {margin-bottom:13px}
+}
+@media(max-height:590px) {
+  .radio-heading {position:sticky;top:0;z-index:2;background:#19171e}
+  .ah-cover {max-width:140px}
 }
 
 .radio-laptop-map { position: absolute; z-index: 9; inset: 0; width: 100%; height: 100%; pointer-events: none; }

@@ -163,10 +163,22 @@ test('disposal removes listeners and invalidates pending work', async () => {
 test('Afterhours contains eleven unique, credited songs with local audio and covers', () => {
   assert.equal(PLAYLIST.length,11);
   assert.equal(new Set(PLAYLIST.map(item => item.id)).size,11);
-  assert.equal(PLAYLIST.filter(item => item.lyrics === ARTIST).length,8);
-  assert.deepEqual(PLAYLIST.slice(-3).map(item => item.lyrics),['Phil Collins','Ελένη Γιαννατσούλια','Βασίλης Γιαννόπουλος']);
+  assert.equal(PLAYLIST.filter(item => item.lyricist === ARTIST).length,7);
+  assert.deepEqual(PLAYLIST.slice(-3).map(item => item.lyricist),['Phil Collins','Ελένη Γιαννατσούλια','Βασίλης Γιαννόπουλος']);
   for (const track of PLAYLIST) {
     for (const path of [track.src,track.artwork]) assert.ok(existsSync(new URL('../public'+path,import.meta.url)));
     assert.ok(track.duration > 0 && track.title);
   }
+});
+
+test('lyrics are readable without production cues, with a single instrumental', () => {
+  assert.deepEqual(PLAYLIST.filter(song => !song.lyrics).map(song => song.id), ['electronic-sunset']);
+  for (const song of PLAYLIST) {
+    assert.equal(Boolean(song.lyrics), Boolean(song.lyricist));
+    if (song.lyrics) {
+      assert.ok(song.lyrics.includes('\n'));
+      assert.doesNotMatch(song.lyrics, /[\[\]�]|^\(.*\)$/m);
+    }
+  }
+  for (const song of PLAYLIST.slice(-2)) assert.match(song.lyrics, /\p{Script=Greek}/u);
 });
