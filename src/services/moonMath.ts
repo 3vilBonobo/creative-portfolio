@@ -3,6 +3,7 @@ import { ATHENS } from "../config/environment";
 
 export interface MoonAppearance {
   visible: boolean;
+  positionLabel: string;
   progress: number;
   illumination: number;
   phase: number;
@@ -38,6 +39,7 @@ export function getPreviewMoonAppearance(phase: number, progress = .5): MoonAppe
   const illumination = (1 - Math.cos(normalizedPhase * Math.PI * 2)) / 2;
   return {
     visible: illumination > 0,
+    positionLabel: phaseLabel(normalizedPhase),
     progress: clamp(progress),
     illumination,
     phase: normalizedPhase,
@@ -86,6 +88,8 @@ function nearestMoonArc(now: Date) {
 export function getMoonAppearance(now: Date): MoonAppearance {
   const illumination = SunCalc.getMoonIllumination(now);
   const position = SunCalc.getMoonPosition(now, ATHENS.latitude, ATHENS.longitude);
+  // SunCalc 2 reports degrees clockwise from north.
+  const direction = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(position.azimuth / 45) % 8];
   const progress = nearestMoonArc(now);
   const phase = clamp(illumination.phase);
   return {
@@ -93,6 +97,7 @@ export function getMoonAppearance(now: Date): MoonAppearance {
     // keep the rendered disc close to that apparent horizon instead of
     // revealing it while its center is still almost two degrees below it.
     visible: progress !== null && position.altitude > -.003 && illumination.fraction > .003,
+    positionLabel: position.altitude < 0 ? "Below horizon" : direction + " " + Math.round(position.altitude) + "°",
     progress: progress ?? .5,
     illumination: clamp(illumination.fraction),
     phase,

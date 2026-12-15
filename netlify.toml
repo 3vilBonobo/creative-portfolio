@@ -1,9 +1,9 @@
 [build]
-  command = "npm run build"
+  command = "npm run build -- --base /"
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "26"
   NPM_FLAGS = "--include=dev"
 
 # Keep client-side URLs working when a visitor loads one directly.

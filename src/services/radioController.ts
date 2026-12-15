@@ -1,4 +1,4 @@
-import type { RadioState, RadioStation } from "../types/radio";
+import type { RadioState, Track } from "../types/radio";
 
 interface RadioOptions {
   createAudio: () => HTMLAudioElement;
@@ -8,14 +8,15 @@ interface RadioOptions {
 const STORAGE_KEY = "athens-radio-v1";
 
 /** One lazy media element, owned by the application, independent of its views. */
-export function createRadioController(stations: readonly RadioStation[], options: RadioOptions) {
+export function createRadioController(playlist: readonly Track[], options: RadioOptions) {
   const state: RadioState = {
-    stationId: stations.find(station => station.playlist.length)?.id ?? stations[0]?.id ?? "",
+    position: 0, duration: 0, shuffle: false, repeat: "off",
     trackIndex: 0, status: "idle", volume: .45, muted: false, activated: false, error: null,
   };
   try {
     const saved = JSON.parse(options.storage?.getItem(STORAGE_KEY) ?? "null");
-    if (stations.some(station => station.id === saved?.stationId)) state.stationId = saved.stationId;
+    const index = playlist.findIndex(item => item.id === saved?.trackId);
+    if (index >= 0) state.trackIndex = index;
     if (typeof saved?.volume === "number" && Number.isFinite(saved.volume)) state.volume = Math.max(0, Math.min(1, saved.volume));
   } catch { /* Storage denial or old preferences must not prevent listening. */ }
   let audio: HTMLAudioElement | undefined;
@@ -23,14 +24,16 @@ export function createRadioController(stations: readonly RadioStation[], options
   let loadedTrack = "";
   let unbind = () => {};
   const subscribers = new Set<(value: RadioState) => void>();
-  const station = () => stations.find(station => station.id === state.stationId);
-  const track = () => station()?.playlist[state.trackIndex];
+  const track = () => playlist[state.trackIndex];
+  const indices = playlist.map((_, index) => index);
+  let order = [...indices];
   if (!track()) state.status = "offline";
   function publish() { subscribers.forEach(listener => listener({ ...state })); }
   function save() {
-    try { options.storage?.setItem(STORAGE_KEY, JSON.stringify({ stationId: state.stationId, volume: state.volume })); } catch { /* Private browsing. */ }
+    try { options.storage?.setItem(STORAGE_KEY, JSON.stringify({ trackId: track()?.id, volume: state.volume })); } catch { /* Private browsing. */ }
   }
   function release() {
+    state.position = state.duration = 0;
     generation++; operation++; unbind(); unbind = () => {}; loadedTrack = "";
     if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
   }
@@ -55,6 +58,14 @@ export function createRadioController(stations: readonly RadioStation[], options
       const listener = () => { if (valid()) handler(); };
       media.addEventListener(name, listener); listeners.push([name, listener]);
     }
+    listen("loadedmetadata", () => {
+      if (Number.isFinite(media.duration)) state.duration = media.duration;
+      publish();
+    });
+    listen("timeupdate", () => {
+      state.position = media.currentTime;
+      publish();
+    });
     listen("playing", () => {
       if (!wanted) { media.pause(); return; }
       if (!media.paused && media.readyState >= 2) { state.status = "playing"; state.error = null; publish(); }
@@ -65,9 +76,14 @@ export function createRadioController(stations: readonly RadioStation[], options
         wanted = false; state.status = "paused"; publish();
       }
     });
-    listen("error", () => { if (media.error) fail("This transmission could not be loaded. Try again or choose another station."); });
+    listen("error", () => { if (media.error) fail("This song could not be loaded. Try again or choose another track."); });
     listen("ended", () => {
-      if (media.ended && wanted) nextTrack();
+      if (!media.ended || !wanted) return;
+      if (state.repeat === "one") selectTrack(state.trackIndex);
+      else if (state.repeat === "off" && order[order.length - 1] === state.trackIndex) {
+        stop();
+        selectTrack(order[0], false);
+      } else nextTrack();
     });
     unbind = () => listeners.forEach(([name, listener]) => media.removeEventListener(name, listener));
     loadedTrack = current.id; media.src = url; media.load();
@@ -88,7 +104,7 @@ export function createRadioController(stations: readonly RadioStation[], options
       if (!media.paused && media.readyState >= 2) { state.status = "playing"; publish(); }
     } catch {
       if (!disposed && session === generation && attempt === operation && wanted) {
-        fail("Playback did not start. Press Play to retry or choose another station.");
+        fail("Playback did not start. Press Play to retry or choose another track.");
       }
     }
   }
@@ -96,36 +112,58 @@ export function createRadioController(stations: readonly RadioStation[], options
     wanted = false; operation++; audio?.pause();
     state.status = track() ? "paused" : "offline"; publish();
   }
-  function nextTrack() {
-    const playlist = station()?.playlist ?? [];
-    if (disposed || playlist.length === 0) return;
-    const resume = wanted;
+  function stop() {
     wanted = false;
     release();
-    state.trackIndex = (state.trackIndex + 1) % playlist.length;
-    state.error = null;
+    state.activated = false;
     state.status = track() ? "idle" : "offline";
+    state.error = null;
     publish();
-    if (resume && track()) void play();
   }
-  function selectStation(id: string) {
-    if (disposed || id === state.stationId || !stations.some(station => station.id === id)) return;
-    const resume = wanted;
-    wanted = false; release(); state.stationId = id; state.trackIndex = 0; state.error = null;
-    state.status = track() ? "idle" : "offline"; save(); publish();
-    if (resume && track()) void play();
+  function selectTrack(index: number, resume = true) {
+    if (disposed || !playlist[index]) return;
+    wanted = false;
+    release();
+    state.trackIndex = index;
+    state.status = "idle";
+    state.error = null;
+    save();
+    if (resume) void play();
+    else publish();
   }
-  function cycle(direction: -1 | 1, playableOnly = false) {
-    const start = stations.findIndex(item => item.id === state.stationId);
-    for (let step = 1; step <= stations.length; step++) {
-      const candidate = stations[(start + direction * step + stations.length) % stations.length];
-      if (candidate && (!playableOnly || candidate.playlist.length)) { selectStation(candidate.id); return; }
+  function step(direction: number) {
+    const index = order.indexOf(state.trackIndex);
+    selectTrack(order[(index + direction + order.length) % order.length], wanted);
+  }
+  function nextTrack() { step(1); }
+  function previousTrack() { step(-1); }
+  function toggleShuffle() {
+    state.shuffle = !state.shuffle;
+    order = [...indices];
+    if (state.shuffle && order.length) {
+      // Keep the current song first, then shuffle the remaining queue once.
+      order.unshift(...order.splice(state.trackIndex, 1));
+      for (let i = order.length - 1; i > 1; i--) {
+        const j = 1 + Math.floor(Math.random() * i);
+        [order[i], order[j]] = [order[j], order[i]];
+      }
     }
+    publish();
   }
   return {
     getState: () => ({ ...state }),
     subscribe(listener: (value: RadioState) => void) { subscribers.add(listener); listener({ ...state }); return () => { subscribers.delete(listener); }; },
-    play, pause, selectStation, cycle, nextTrack,
+    stop, play, pause, selectTrack, previousTrack, nextTrack, toggleShuffle,
+    cycleRepeat() {
+      state.repeat = state.repeat === "off" ? "all" : state.repeat === "all" ? "one" : "off";
+      publish();
+    },
+    seek(seconds: number) {
+      if (!audio || !state.duration || !Number.isFinite(seconds)) return;
+      audio.currentTime = Math.min(state.duration, Math.max(0, seconds));
+      state.position = audio.currentTime;
+      publish();
+    },
     togglePlayback() { if (wanted) pause(); else void play(); },
     setVolume(value: number) {
       if (!Number.isFinite(value)) return;

@@ -11,20 +11,20 @@ matching folder under `src/components/`:
 
 | Folder | Responsibility |
 | --- | --- |
-| `hero/` | Studio artwork, cat, clock, monitor animation, puzzles, telescope, aquarium and radio laptop |
+| `hero/` | Studio artwork, cat, clock, monitor animation, puzzles, telescope, aquarium and Afterhours laptop |
 | `projects/` | Project cards, mobile previews and the wall/lamp environment |
 | `experience/` | Timeline, selected record detail and wall lighting |
 | `contact/` | Alley footer and mouse Easter egg |
 | `layout/` | App shell, site navigation, floor navigator and transitions |
 | `environment/` | Shared weather, precipitation, moon and scene atmosphere |
-| `radio/` | Global player, station artwork and icons |
+| `radio/` | Global player, track artwork and icons |
 | `dev/` | Scene preview controls |
 
-The development preview reuses the hero's cat sprite. The studio's radio laptop
-uses the shared radio provider. Those dependencies do not make the entire hero
+The development preview reuses the hero's cat sprite. The studio's Afterhours laptop
+uses the shared playlist provider. Those dependencies do not make the entire hero
 interaction suite global UI.
 
-`AppShell` provides environment and radio state. Composables handle Vue lifecycle
+`AppShell` provides environment and playlist state. Composables handle Vue lifecycle
 and shared reactive state; services contain domain logic and external adapters.
 Content belongs in `src/data/`, scene definitions in `src/config/`, and contracts
 in `src/types/`. Existing global and floor styles remain in `src/`; component-local

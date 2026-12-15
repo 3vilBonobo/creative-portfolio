@@ -13,7 +13,7 @@
   artwork generators only for an explicitly requested asset change.
 - Preserve keyboard access, reduced-motion behavior, and cleanup of timers,
   listeners, observers, animation frames, and WebGL resources.
-- Use Node 22 for project verification, matching `.nvmrc` and Netlify. Use
+- Use Node 26 for project verification, matching `.nvmrc` and Netlify. Use
   `npm run dev`, `npm run build`, and `npm run preview`. Run type checks separately
   with `node node_modules/vue-tsc/bin/vue-tsc.js --noEmit`.
 - Run the logic tests with `npm test`. For visible changes, use the dev-only

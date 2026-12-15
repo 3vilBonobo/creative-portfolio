@@ -1,3 +1,5 @@
+import { assetUrl } from "../services/assetUrl.ts";
+
 export const FLOOR = {
   office: { id: "office", number: "04", label: "Hero" },
   about: { id: "about", number: "03", label: "About" },
@@ -25,4 +27,3 @@ export const FLOOR_TRANSITIONS = [
 }));
 
 export type FloorTransition = (typeof FLOOR_TRANSITIONS)[number];
-import { assetUrl } from "../services/assetUrl";

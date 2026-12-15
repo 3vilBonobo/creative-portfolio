@@ -2,12 +2,12 @@
 
 A five-floor interactive portfolio built with Vue 3, TypeScript and Vite. The
 rooftop studio leads through About, Projects and Experience to street-level
-Contact. The scenes include Athens time and weather, a radio, puzzles and other
+Contact. The scenes include Athens time and weather, Afterhours, puzzles and other
 optional interactions.
 
 ## Development
 
-Use **Node 22.12 or later in the Node 22 release line**, matching `.nvmrc` and
+Use **Node 26 LTS**, matching `.nvmrc` and
 Netlify. Install the locked dependencies with `npm ci` on a fresh checkout.
 
 ```sh
@@ -39,16 +39,16 @@ reduced motion, when changing visible behavior.
 | `src/components/hero/`, `projects/`, `experience/`, `contact/` | Floor-specific interactions and scene components |
 | `src/components/layout/` | Application shell, navigation and floor transitions |
 | `src/components/environment/` | Shared weather, moon and atmospheric effects |
-| `src/components/radio/` | Persistent radio player and its artwork and icons |
+| `src/components/radio/` | Afterhours playlist player and its artwork and icons |
 | `src/components/dev/` | Development-only scene controls |
 | `src/composables/` | Vue state, lifecycle and shared providers |
 | `src/services/` | Application logic and external integrations |
 | `src/config/`, `src/data/`, `src/types/` | Scene configuration, content and TypeScript contracts |
 | `public/` | Shipped images, masks, models, audio and asset metadata |
 | `scripts/` | Logic tests and optional artwork preparation tools |
-| `docs/` | Current architecture, radio maintenance and asset credits |
+| `docs/` | Current architecture, playlist maintenance and asset credits |
 
-See [architecture](docs/architecture.md), [radio maintenance](docs/radio.md), and
+See [architecture](docs/architecture.md), [playlist maintenance](docs/radio.md), and
 [asset credits](docs/asset-credits.md).
 
 ## Local archive
@@ -69,6 +69,8 @@ once the changes are committed. Earlier Git history still contains prior copies.
 
 ## Hosting
 
-`netlify.toml` selects Node 22, runs `npm run build`, and publishes `dist/`.
-`npm run preview` serves the production build locally. Deployment is a separate
-owner-approved operation.
+Netlify uses Node 26 and publishes `dist/` at the site root. To reproduce its
+build locally, run `npm run build -- --base /` and then `npm run preview -- --base /`.
+
+GitHub Pages uses the default `/creative-portfolio/` base. Run `npm run build`
+and `npm run preview` to check that version. Deployment requires separate owner approval.

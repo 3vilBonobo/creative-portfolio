@@ -1,11 +1,11 @@
 import { computed, inject, onBeforeUnmount, provide, readonly, shallowRef, type InjectionKey } from "vue";
-import { RADIO_STATIONS } from "../data/radio";
+import { PLAYLIST } from "../data/radio";
 import { createRadioController } from "../services/radioController";
 
 function createRadio() {
   let storage: Storage | undefined;
   try { storage = window.localStorage; } catch { /* Optional preferences. */ }
-  const controller = createRadioController(RADIO_STATIONS, {
+  const controller = createRadioController(PLAYLIST, {
     createAudio: () => {
       const media = new Audio();
       media.hidden = true; media.dataset.athensRadio = "";
@@ -18,23 +18,28 @@ function createRadio() {
   const opened = shallowRef(false);
   const discovered = shallowRef(false);
   let opener: Element | null = null;
-  const station = computed(() => RADIO_STATIONS.find(item => item.id === state.value.stationId)!);
-  const track = computed(() => station.value.playlist[state.value.trackIndex]);
+  const track = computed(() => PLAYLIST[state.value.trackIndex]);
   const busy = computed(() => state.value.status === "loading" || state.value.status === "buffering");
   const playing = computed(() => state.value.status === "playing");
   const audible = computed(() => playing.value && !state.value.muted && state.value.volume > 0);
   const statusLabel = computed(() => {
-    if (state.value.status === "error") return "Signal interrupted";
-    if (!track.value) return "Transmission pending";
+    if (state.value.status === "error") return "Playback error";
+    if (!track.value) return "Unavailable";
     if (busy.value) return state.value.status === "buffering" ? "Buffering" : "Connecting";
-    if (playing.value) return state.value.muted || state.value.volume === 0 ? "Playing · muted" : "On air";
-    return state.value.status === "paused" ? "Paused" : "Ready when you are";
+    if (playing.value) return state.value.muted || state.value.volume === 0 ? "Playing · muted" : "Playing";
+    return state.value.status === "paused" ? "Paused" : "Ready";
   });
+  function hide() {
+    opened.value = false;
+    if (opener instanceof HTMLElement || opener instanceof SVGElement) opener.focus({ preventScroll: true });
+    opener = null;
+  }
   return {
-    state: readonly(state), station, track, busy, playing, audible, statusLabel, opened: readonly(opened), discovered: readonly(discovered), stations: RADIO_STATIONS,
+    state: readonly(state), track, busy, playing, audible, statusLabel, opened: readonly(opened), discovered: readonly(discovered), playlist: PLAYLIST,
     ...controller,
     show() { discovered.value = true; if (!opened.value) { opener = document.activeElement; opened.value = true; } },
-    hide() { opened.value = false; if (opener instanceof HTMLElement || opener instanceof SVGElement) opener.focus({ preventScroll: true }); opener = null; },
+    hide,
+    close() { controller.stop(); discovered.value = false; hide(); },
     dispose() { unsubscribe(); controller.dispose(); },
   };
 }

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRadio } from "../../composables/useRadio";
+import { ARTIST } from "../../data/radio";
 import RadioIcon from "./RadioIcon.vue";
 import RadioArtwork from "./RadioArtwork.vue";
 import "../../radio.css";
 
 const radio = useRadio();
-const { state, station, track, opened, discovered, playing, busy, audible, statusLabel, stations } = radio;
+const { state, track, opened, discovered, playing, busy, statusLabel, playlist } = radio;
 const dialog = ref<HTMLDialogElement>();
 const shortcuts = ref(false);
 const utilityHost = ref<HTMLElement | null>(null);
@@ -20,7 +21,10 @@ function syncUtilityHost() {
 }
 watch(opened, async open => {
   await nextTick();
-  if (open && !dialog.value?.open) dialog.value?.showModal();
+  if (open && !dialog.value?.open) {
+    dialog.value?.showModal();
+    dialog.value?.scrollTo({ top: 0 });
+  }
   else if (!open && dialog.value?.open) dialog.value?.close();
 });
 function dialogKeys(event: KeyboardEvent) {
@@ -31,19 +35,23 @@ function dialogKeys(event: KeyboardEvent) {
   if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 }
-async function selectStation(id: string) {
-  radio.selectStation(id);
-  await nextTick();
-  // The mobile identity precedes the full station directory. Bring the new
-  // personality back into view after choosing a frequency lower in the list.
-  if (window.matchMedia("(max-width: 600px)").matches) dialog.value?.scrollTo({ top: 0, behavior: "instant" });
+const silent = computed(() => state.value.muted || state.value.volume === 0);
+const bars = Array.from({ length: 75 }, (_, i) => 2 + 13 * Math.abs(Math.sin(i * 3.8) * Math.cos(i * .29)));
+const total = playlist.reduce((sum, item) => sum + item.duration, 0);
+function time(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
+function choose(index: number, event: MouseEvent) {
+  if (index === state.value.trackIndex) radio.togglePlayback();
+  else radio.selectTrack(index);
+  if (event.detail && window.matchMedia("(max-width: 760px)").matches) dialog.value?.scrollTo({ top: 0 });
 }
 function keydown(event: KeyboardEvent) {
-  if (!shortcuts.value || event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!discovered.value || !shortcuts.value || event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const target = event.target;
   if (target instanceof Element && target.closest('input, textarea, select, button, summary, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"]')) return;
   if ([...document.querySelectorAll('.telescope-app, .aquarium-app, .puzzle-book, .mouse-office, dialog[open]:not(.radio-dialog)')].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')) return;
-  if (event.key === "[" || event.key === "]") { event.preventDefault(); radio.cycle(event.key === "[" ? -1 : 1, true); }
+  if (event.key === "[" || event.key === "]") { event.preventDefault(); if (event.key === "[") radio.previousTrack(); else radio.nextTrack(); }
   else if (event.key.toLowerCase() === "m") { event.preventDefault(); radio.toggleMute(); }
 }
 onMounted(() => {
@@ -54,29 +62,73 @@ onMounted(() => {
 });
 onBeforeUnmount(() => { modalObserver?.disconnect(); window.removeEventListener("keydown", keydown); dialog.value?.close(); });
 </script>
-
 <template>
   <Teleport :to="utilityHost ?? 'body'">
-    <div v-if="discovered" class="radio-global" role="group" aria-label="Athens radio controls" :data-active="state.activated" :style="{ '--radio-accent': station.accent }">
-      <button class="radio-global__open" type="button" aria-label="Open Athens radio" aria-haspopup="dialog" :aria-expanded="opened" :disabled="!!utilityHost" @click="radio.show"><RadioArtwork :station="station" /><span>{{ state.activated ? station.name : 'Athens On Air' }}<small>{{ state.activated ? statusLabel : 'Find your frequency' }}</small></span></button>
-      <button v-if="state.activated" class="radio-global__play" type="button" :aria-label="playing || busy ? 'Pause radio' : 'Resume radio'" :disabled="!track" @click="radio.togglePlayback"><RadioIcon :name="playing || busy ? 'pause' : 'play'" /></button>
-      <button v-if="state.activated && track" type="button" aria-label="Next track" title="Next track" @click="radio.nextTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-      <button type="button" :aria-label="state.muted || state.volume === 0 ? 'Unmute radio' : 'Mute radio'" :aria-pressed="state.muted" @click="radio.toggleMute"><RadioIcon :name="state.muted || state.volume === 0 ? 'muted' : 'sound'" /></button>
+    <div v-if="discovered" v-show="!opened" class="radio-global" role="group" aria-label="Afterhours controls">
+      <button class="radio-global__open" type="button" aria-label="Open Afterhours" aria-haspopup="dialog" :disabled="!!utilityHost" @click="radio.show">
+        <RadioArtwork :track="track" /><span>{{ track.title }}<small>{{ statusLabel }}</small></span>
+      </button>
+      <button :aria-label="playing || busy ? 'Pause' : 'Play'" @click="radio.togglePlayback"><RadioIcon :name="playing || busy ? 'pause' : 'play'" /></button>
+      <button aria-label="Next track" @click="radio.nextTrack"><RadioIcon name="next" /></button>
+      <button :aria-label="silent ? 'Unmute' : 'Mute'" @click="radio.toggleMute"><RadioIcon :name="silent ? 'muted' : 'sound'" /></button>
+      <button class="radio-close" aria-label="Close Afterhours" title="Close Afterhours" @click="radio.close">×</button>
     </div>
   </Teleport>
   <Teleport to="body">
-    <dialog ref="dialog" class="radio-dialog" aria-labelledby="radio-title" :style="{ '--radio-accent': station.accent, '--radio-ambient': station.ambient }" @keydown="dialogKeys" @cancel.prevent="radio.hide" @close="radio.hide" @click="event => { if (event.target === dialog) radio.hide(); }">
-      <header class="radio-heading"><h2 id="radio-title"><RadioIcon name="radio" />Athens <span>on air</span></h2><div class="radio-heading__actions"><button class="radio-header-mute" type="button" :aria-label="state.muted || state.volume === 0 ? 'Unmute radio' : 'Mute radio'" :aria-pressed="state.muted" @click="radio.toggleMute"><RadioIcon :name="state.muted || state.volume === 0 ? 'muted' : 'sound'" /></button><button class="radio-close" type="button" autofocus aria-label="Minimize radio" @click="radio.hide">×</button></div></header>
-      <section class="radio-feature" aria-labelledby="radio-station-name">
-        <div :key="station.id" class="radio-feature__art"><RadioArtwork :station="station" /></div>
-        <div class="radio-listening">
-          <div class="radio-station-identity"><span class="radio-frequency">{{ station.frequency }} FM <span>· Athens</span></span><h3 id="radio-station-name">{{ station.name }}</h3><p class="radio-tagline">{{ station.description }}</p></div>
-          <div class="radio-now"><template v-if="track"><p class="radio-track-title">{{ track.title }}</p><p class="radio-artist">{{ track.artist }}</p></template><p v-else class="radio-pending">Transmission pending</p><p v-if="track || state.error" class="radio-status" role="status" aria-live="polite">{{ state.error ?? statusLabel }}<span v-if="audible" class="radio-equalizer" aria-hidden="true"><i v-for="n in 4" :key="n" :style="{ '--bar': n }"></i></span></p><span v-else class="radio-sr" role="status">{{ station.name }}: transmission pending</span></div>
-          <div class="radio-controls"><div class="radio-transport" role="group" aria-label="Playback"><button type="button" aria-label="Previous station" @click="radio.cycle(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m13-14L9 12l10 7Z"/></svg></button><button class="radio-play" type="button" :disabled="!track" :aria-label="playing || busy ? 'Pause radio' : state.status === 'error' ? 'Retry radio' : 'Play radio'" @click="radio.togglePlayback"><RadioIcon :name="playing || busy ? 'pause' : 'play'" /></button><button type="button" aria-label="Next station" @click="radio.cycle(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7Z"/></svg></button></div><div class="radio-volume"><RadioIcon :name="state.muted || state.volume === 0 ? 'muted' : 'sound'" /><label for="radio-volume" class="radio-sr">Volume</label><input id="radio-volume" type="range" min="0" max="1" step="0.01" :value="state.volume" :style="{ '--volume': (state.volume * 100) + '%' }" @input="radio.setVolume(Number(($event.target as HTMLInputElement).value))" /></div></div>
-        </div>
-      </section>
-      <nav class="radio-stations" aria-label="Radio stations"><div class="radio-directory-heading"><h4>Find your frequency</h4><span>Five sides of the city</span></div><div class="radio-station-list"><button v-for="item in stations" :key="item.id" type="button" :title="item.shortGenre" :aria-label="item.name + ', ' + item.frequency + ' FM' + (item.playlist.length ? '' : ', transmission pending')" :aria-pressed="station.id === item.id" :style="{ '--station-accent': item.accent }" @click="selectStation(item.id)"><RadioArtwork :station="item" /><span class="radio-stations__name">{{ item.name }}<small>{{ item.shortGenre }}</small></span><span class="radio-stations__frequency">{{ item.frequency }}<small>FM</small></span><span class="radio-stations__availability" :class="{ 'is-ready': item.playlist.length }" aria-hidden="true">{{ item.playlist.length ? '↗' : 'Soon' }}</span></button></div></nav>
-      <footer class="radio-footer"><p>{{ station.genre }}</p><details class="radio-help"><summary aria-label="Radio settings and keyboard shortcuts">Settings <span aria-hidden="true">⌄</span></summary><div><label><input v-model="shortcuts" type="checkbox" /> Enable keyboard shortcuts</label><p><kbd>[</kbd> / <kbd>]</kbd> playable stations · <kbd>M</kbd> mute<br /><kbd>Esc</kbd> minimize. Music keeps playing.</p></div></details></footer>
+    <dialog ref="dialog" class="radio-dialog" aria-labelledby="radio-title" @keydown="dialogKeys" @cancel.prevent="radio.hide" @close="radio.hide" @click.self="radio.hide">
+      <header class="radio-heading">
+        <h2 id="radio-title"><RadioIcon name="wave" />Afterhours</h2>
+        <p>The things I make when I should be sleeping.</p>
+        <button autofocus aria-label="Minimize Afterhours" title="Minimize" @click="radio.hide">−</button>
+        <button aria-label="Close Afterhours" title="Close Afterhours" @click="radio.close">×</button>
+      </header>
+      <div class="ah-body">
+        <section class="ah-now" aria-label="Now playing">
+          <RadioArtwork :track="track" />
+          <div class="ah-info" aria-live="polite">
+            <h3>{{ track.title }} <small v-if="track.composer">Remix</small></h3>
+            <p>{{ track.composer ? "Remix by " : "" }}{{ ARTIST }}</p>
+            <p>Lyrics · {{ track.lyrics }}</p>
+            <p v-if="track.composer">Music · {{ track.composer }}</p>
+            <p v-if="state.error" role="alert">{{ state.error }}</p>
+            <p v-else-if="busy">{{ statusLabel }}</p>
+          </div>
+          <div class="ah-seek">
+            <span>{{ time(state.position) }}</span>
+            <label>
+              <svg viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">
+                <path v-for="(height,i) in bars" :key="i" :d="'M'+(2+i*4)+' '+(18-height)+'v'+2*height" stroke-width="2.4" stroke-linecap="round" :stroke="i / bars.length < state.position / (state.duration || track.duration) ? '#ffb68f' : '#827a90'" />
+              </svg>
+              <input aria-label="Seek" type="range" min="0" step="1" :max="state.duration || track.duration" :disabled="!state.duration" :value="state.position" :aria-valuetext="time(state.position)" @input="radio.seek(($event.target as HTMLInputElement).valueAsNumber)" />
+            </label>
+            <span>{{ time(track.duration) }}</span>
+          </div>
+          <div class="ah-transport">
+            <button aria-label="Shuffle" title="Shuffle" :aria-pressed="state.shuffle" @click="radio.toggleShuffle"><RadioIcon name="shuffle" /></button>
+            <button aria-label="Previous track" title="Previous track" @click="radio.previousTrack"><RadioIcon name="previous" /></button>
+            <button class="ah-play" :aria-label="playing || busy ? 'Pause' : 'Play'" @click="radio.togglePlayback"><RadioIcon :name="playing || busy ? 'pause' : 'play'" /></button>
+            <button aria-label="Next track" title="Next track" @click="radio.nextTrack"><RadioIcon name="next" /></button>
+            <button :aria-label="'Repeat '+state.repeat" :title="'Repeat '+state.repeat" :aria-pressed="state.repeat !== 'off'" @click="radio.cycleRepeat"><RadioIcon name="repeat" /><sup v-if="state.repeat === 'one'">1</sup></button>
+          </div>
+          <div class="ah-volume">
+            <button :aria-label="silent ? 'Unmute' : 'Mute'" @click="radio.toggleMute"><RadioIcon :name="silent ? 'muted' : 'sound'" /></button>
+            <input aria-label="Volume" type="range" min="0" max="1" step=".01" :value="state.volume" @input="radio.setVolume(($event.target as HTMLInputElement).valueAsNumber)" />
+          </div>
+        </section>
+        <section class="ah-list" aria-label="Playlist">
+          <h3>Playlist <span>{{ playlist.length }} tracks · {{ Math.round(total / 60) }} min</span></h3>
+          <div class="ah-rows">
+            <button v-for="(item,index) in playlist" :key="item.id" :aria-current="index === state.trackIndex ? 'true' : undefined" @click="choose(index, $event)">
+              <RadioIcon v-if="index === state.trackIndex" :name="playing || busy ? 'pause' : 'play'" />
+              <span v-else>{{ String(index+1).padStart(2,'0') }}</span>
+              <RadioArtwork :track="item" />
+              <b>{{ item.title }} <small v-if="item.composer"> Remix</small></b>
+              <span>{{ time(item.duration) }}</span>
+            </button>
+          </div>
+          <label class="ah-keys"><input v-model="shortcuts" type="checkbox" /> Shortcuts · [ ] skip · M mute</label>
+        </section>
+      </div>
     </dialog>
   </Teleport>
 </template>

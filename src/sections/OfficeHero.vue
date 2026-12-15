@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
         <button class="mobile-studio-fit" type="button" :aria-pressed="studioContained" @click.stop="studioContained = !studioContained">{{ studioContained ? 'Fill the screen' : 'View entire studio' }}</button>
       </div>
       <details v-if="portrait" class="mobile-studio-discoveries" @click.stop>
-        <summary><span><b>Explore Studio</b><small>Interactive details, puzzles and radio</small></span><span aria-hidden="true">+</span></summary>
+        <summary><span><b>Explore Studio</b><small>Interactive details, puzzles and music</small></span><span aria-hidden="true">+</span></summary>
         <div class="mobile-studio-discoveries__actions">
           <button type="button" @click="discover('telescope', $event)">Telescope <span aria-hidden="true">↗</span></button>
           <button type="button" @click="discover('aquarium', $event)">Aquarium <span aria-hidden="true">↗</span></button>
@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
           <button type="button" @click="discover('sudoku', $event)">Sudoku & puzzles <span aria-hidden="true">↗</span></button>
           <button type="button" aria-haspopup="dialog" @click="discover('arcade', $event)">Athens arcade <span aria-hidden="true">↗</span></button>
           <button type="button" @click="discover('cat', $event)">Pet Yannos <span aria-hidden="true">♡</span></button>
-          <button type="button" aria-haspopup="dialog" @click="radio.show">Athens radio <span aria-hidden="true">↗</span></button>
+          <button type="button" aria-haspopup="dialog" @click="radio.show">Afterhours playlist <span aria-hidden="true">↗</span></button>
         </div>
       </details>
     </div>
