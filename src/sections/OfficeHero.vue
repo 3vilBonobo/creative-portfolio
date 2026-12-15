@@ -275,7 +275,8 @@ onBeforeUnmount(() => {
   width: clamp(32rem, 50vw, 50rem);
   max-width: calc(100% - 3rem);
   container: hero-intro / inline-size;
-  transition: color .5s ease;
+  --drawer-duration: 520ms;
+  transition: transform var(--drawer-duration) cubic-bezier(.22, .75, .25, 1), color .5s ease;
 }
 
 .hero-copy-drawer[data-phase="goldenHour"] {
@@ -330,7 +331,13 @@ onBeforeUnmount(() => {
   box-shadow: 0 1.5rem 4rem #0008, inset 0 1px #ffffff10, inset 0 -1px #0005;
   backdrop-filter: blur(13px);
   text-shadow: none;
-  transition: color .5s ease, border-color .5s ease, background .5s ease;
+  transition: color .5s ease, border-color .5s ease, background .5s ease, visibility 0s linear;
+}
+
+.hero-copy-drawer--closed .hero__plate {
+  pointer-events: none;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, var(--drawer-duration);
 }
 
 .hero-copy-drawer .hero__plate::before { display: none; }
@@ -473,6 +480,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-copy-drawer { transition: none; }
   .hero-copy-drawer .hero__plate {
     transition: none;
   }

@@ -5260,16 +5260,9 @@ button:focus-visible {
   /* Keep the introduction and its toggle above the interactive cat (12). */
   z-index: 13;
   max-width: min(22rem, 26vw);
-  will-change: transform;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hero-copy-drawer .hero__content {
   max-width: none;
-  visibility: visible;
-  opacity: 1;
-  transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
 }
 .hero__plate {
   background: linear-gradient(135deg, #0d1110c9, #11120fa8);
@@ -5306,14 +5299,6 @@ button:focus-visible {
 }
 .hero-copy-drawer--closed {
   transform: translateX(calc(-100% - clamp(1rem, 2.5vw, 2.5rem)));
-}
-.hero-copy-drawer--closed .hero__plate {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.62s;
 }
 @media (max-width: 1050px) {
   .hero-copy-drawer {
