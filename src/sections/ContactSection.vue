@@ -288,12 +288,7 @@ onBeforeUnmount(() => {
 .contact-panel__weather :deep(.weather-effects) { z-index: 1; clip-path: none; -webkit-mask: none; mask: none; }
 .contact-panel__weather :deep(.weather-fog--far) { top: 0; left: -8%; width: 116%; height: 100%; opacity: calc(var(--effect-strength) * .22); }
 .contact-panel__weather :deep(.weather-fog--near) { top: 24%; left: -8%; width: 116%; height: 76%; opacity: calc(var(--effect-strength) * .12); }
-.contact-scene[data-phase="dusk"] .contact-screen {
-  border-color: #d7b7da55;
-  border-top-color: #a2dcd9a6;
-  background: radial-gradient(ellipse at 100% 70%, #7c3c732e, transparent 58%), linear-gradient(125deg, #11111bf2, #0d0b14f5 60%, #17101bf0);
-  box-shadow: inset 0 0 0 2px #08070e, inset 2px 4px 12px #000b, inset -1px -1px 1px #a32b7138, 0 -1px 9px #a2dcd938, 2px 0 10px #db63b122;
-}
+.contact-scene[data-phase="dusk"] .contact-screen,
 .contact-scene[data-phase="night"] .contact-screen {
   border-color: #a77acb61;
   border-top-color: #79edf4b8;

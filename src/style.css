@@ -2983,16 +2983,7 @@ button:focus-visible {
   color: var(--about-cream);
   background: linear-gradient(#101312d9, #101312d9), #171a19 url('/environments/floor-03-about-corridor/v003/floor-03-about-corridor-quiet-wall-tile.webp') top center / 512px 512px repeat;
 }
-.about[data-phase="dusk"] {
-  --about-cream: #f5eee9;
-  --about-copy: #d7d2d7;
-  --about-cyan: #a2dcd9;
-  --about-amber: #f0b35f;
-  --about-surface: #13131bf5;
-  --about-surface-border: #d7b7da55;
-  --about-toolkit-surface: #191720;
-  --about-tool-label: #e2dce6;
-}
+.about[data-phase="dusk"],
 .about[data-phase="night"] {
   --about-cream: #f5effb;
   --about-copy: #d8d1e2;
@@ -4257,16 +4248,7 @@ button:focus-visible {
   border: 0;
   isolation: isolate;
 }
-.experience[data-phase="dusk"] {
-  --experience-amber: #f0b35f;
-  --experience-cyan: #a2dcd9;
-  --experience-cream: #f5eee9;
-  --experience-copy: #d7d2d7;
-  --experience-muted: #bcb4c0;
-  --experience-frame: #d7b7da55;
-  --experience-panel: linear-gradient(135deg, #13131bf0, #17141df0 70%, #13131bf0);
-  --experience-detail: linear-gradient(135deg, #191720f5, #11131cf2 65%, #17131df5);
-}
+.experience[data-phase="dusk"],
 .experience[data-phase="night"] {
   --experience-amber: #ff79d5;
   --experience-cyan: #79edf4;

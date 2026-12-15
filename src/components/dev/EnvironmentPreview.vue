@@ -13,7 +13,7 @@ const { previewChristmas } = useEnvironment();
 const previewMoon = computed(() => previewMoonPhase.value === null ? null : getPreviewMoonAppearance(previewMoonPhase.value, previewMoonProgress.value));
 const customMoonPhase = computed(() => previewMoonPhase.value !== null && !MOON_PHASES.some(phase => phase.value === previewMoonPhase.value));
 function selectMoonPhase() {
-  if (previewMoonPhase.value !== null) previewTimePhase.value = "night";
+  if (previewMoonPhase.value !== null && previewTimePhase.value !== "dusk") previewTimePhase.value = "night";
 }
 </script>
 
@@ -58,7 +58,7 @@ function selectMoonPhase() {
         <input v-model.number="previewMoonProgress" type="range" min="0" max="1" step="0.001" aria-label="Moon position from rise to set">
       </label>
       <span>{{ (previewMoon.illumination * 100).toFixed(1) }}% illuminated. {{ previewMoon.visible ? '0% rises on the left; 50% is highest; 100% sets behind the skyline on the right.' : 'New moon is intentionally invisible.' }}</span>
-      <span>Phase selection sets night. Use Time and Weather to check dusk, daylight and clouds.</span>
+      <span>Phase selection keeps dusk or switches to night. Use Time and Weather to check daylight and clouds.</span>
     </div>
     <fieldset class="cat-preview">
       <legend>Black tomcat</legend>

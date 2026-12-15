@@ -285,24 +285,7 @@ onBeforeUnmount(() => {
   --intro-warm: #f2b057;
 }
 
-.hero-copy-drawer[data-phase="dusk"] {
-  --intro-panel: #13131bf5;
-  --intro-frame: #d7b7da55;
-  --intro-edge: #e3a85d;
-  --intro-name: #ffc16d;
-  --intro-location: #d3cbd2;
-  --intro-cyan: #a2dcd9;
-  --intro-heading: #f5eee9;
-  --intro-body: #d7d2d7;
-  --intro-strong: #f5eee9;
-  --intro-warm: #f0b35f;
-  --intro-cue-bg: #191720;
-  --intro-cue-text: #eee9ef;
-  --intro-note: #bcb4c0;
-  --intro-toggle-bg: #15141dee;
-  --intro-toggle-text: #eee9ef;
-}
-
+.hero-copy-drawer[data-phase="dusk"],
 .hero-copy-drawer[data-phase="night"] {
   --intro-panel: #100d1bf5;
   --intro-frame: #a77acb61;
