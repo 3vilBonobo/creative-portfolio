@@ -160,10 +160,10 @@ test('disposal removes listeners and invalidates pending work', async () => {
   f.audio.pending[0].reject(new Error('old')); await started; f.audio.dispatchEvent(new Event('error'));
   assert.equal(changes,before); assert.equal(f.audio.paused,true); assert.equal(f.audio.src,'');
 });
-test('Afterhours contains eleven unique, credited songs with local audio and covers', () => {
-  assert.equal(PLAYLIST.length,11);
-  assert.equal(new Set(PLAYLIST.map(item => item.id)).size,11);
-  assert.equal(PLAYLIST.filter(item => item.lyricist === ARTIST).length,7);
+test('Afterhours contains fourteen unique, credited songs with local audio and covers', () => {
+  assert.equal(PLAYLIST.length,14);
+  assert.equal(new Set(PLAYLIST.map(item => item.id)).size,PLAYLIST.length);
+  assert.equal(PLAYLIST.filter(item => item.lyricist === ARTIST).length,9);
   assert.deepEqual(PLAYLIST.slice(-3).map(item => item.lyricist),['Phil Collins','Ελένη Γιαννατσούλια','Βασίλης Γιαννόπουλος']);
   for (const track of PLAYLIST) {
     for (const path of [track.src,track.artwork]) assert.ok(existsSync(new URL('../public'+path,import.meta.url)));
@@ -171,8 +171,13 @@ test('Afterhours contains eleven unique, credited songs with local audio and cov
   }
 });
 
-test('lyrics are readable without production cues, with a single instrumental', () => {
-  assert.deepEqual(PLAYLIST.filter(song => !song.lyrics).map(song => song.id), ['electronic-sunset']);
+test('lyrics are readable without production cues, with both instrumentals identified', () => {
+  assert.deepEqual(PLAYLIST.filter(song => !song.lyrics).map(song => song.id), ['electronic-sunset', 'tech-med-pop-folk']);
+  for (const id of ['rise', 'absorb-me']) {
+    const track = PLAYLIST.find(song => song.id === id);
+    assert.equal(track.lyricist, ARTIST);
+    assert.ok(track.lyrics.includes('\n\n'));
+  }
   for (const song of PLAYLIST) {
     assert.equal(Boolean(song.lyrics), Boolean(song.lyricist));
     if (song.lyrics) {

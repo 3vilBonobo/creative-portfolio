@@ -280,4 +280,98 @@ Into the night...
 We become...
 We become...
 Into the night...`,
+
+  "rise": `Glance — chance —
+Move in a trance
+Slide — glide —
+Stay on my side
+
+Bass — shake —
+Body awake
+Low — high —
+Under the sky
+
+Dance… rise…
+Don’t think twice…`,
+
+  "absorb-me": `Blue room breathing
+Soft decay
+Shadows drinking
+What I say
+Skin like vapor
+Thin as thread
+Ceiling lowering
+Over my head
+
+Don’t turn the light on
+Don’t say my name
+I’m already fading
+Out of the frame
+Don’t turn the light on
+Don’t say my name
+I’m already
+Already
+
+Absorb me
+Absorb me
+Walls, come close and
+Absorb me
+Melt me
+Melt me
+Concrete, slowly
+Melt me
+Closer to ground
+Closer to ground
+If I sink deep enough
+I won’t make a sound
+Closer to ground
+Closer to ground
+Hold me under
+Hold me down
+
+Dust in the lungs
+Silver in air
+Pulse like static
+Nobody there
+Window flickers
+Neon blue
+I dissolve
+Through and through
+
+Let it fall
+Let it fall
+Let the house
+Let it fall
+Let it fall
+Let it fall
+Let the house
+Let it fall
+
+Absorb me
+Absorb me
+Break the ceiling
+Above me
+Bury me soft
+Bury me slow
+Closer to silence
+Below… below…
+Closer to ground
+Closer to ground
+If I fade far enough
+I won’t be found
+Closer to ground
+Closer to ground
+Safer in nothing
+Than spinning around
+
+I’m not gone
+I’m not here
+Just a whisper
+In the plaster air
+Absorb me
+Absorb me
+Absorb me…
+Absorb me…
+Absorb me…
+Absorb me…`,
 };

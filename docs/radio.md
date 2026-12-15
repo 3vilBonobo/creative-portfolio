@@ -20,7 +20,7 @@ Reduced motion keeps the bars static. The mini-player has Previous and Next cont
 The Lyrics tab uses manually scrollable text from the MP3 tags in
 `src/data/afterhoursLyrics.ts`. The source has no line timestamps.
 Use the same stable ID as the track catalogue and separate verses with blank lines.
-Production directions are omitted. Electronic Sunset is instrumental and uses
+Production directions are omitted. Electronic Sunset and Tech Med Pop Folk are instrumentals and use
 a null lyricist. The Lyrics tab follows track changes and resets to the top.
 
 Original tracks use Irinella Boutsika as artist and lyricist. For the three
