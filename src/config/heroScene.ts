@@ -8,6 +8,7 @@ export const HERO_SCENE = {
   day: assetUrl("/hero/loft-v2/day.png"),
   goldenHour: assetUrl("/hero/loft-v2/golden-hour.png"),
   night: assetUrl("/hero/loft-v2/night.png"),
+  arcade: assetUrl("/hero/loft-v2/arcade.png"),
   skyMask: assetUrl("/hero/loft-v2/sky-mask.svg"),
   weatherMask: assetUrl("/hero/loft-v2/weather-mask.svg"),
 } as const;

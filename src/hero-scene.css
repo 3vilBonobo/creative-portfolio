@@ -20,6 +20,17 @@
 .hero-scene__plate { display: block; margin: 0; }
 .hero-scene__plate > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hero-scene__plate--night { z-index: 1; transition: opacity .8s ease; }
+.hero-scene__arcade {
+  position: absolute;
+  z-index: 5; /* The shelf sits in front of the seasonal tree. */
+  pointer-events: none;
+  left: calc(116 / 1672 * 100%);
+  top: calc(449 / 941 * 100%);
+  width: calc(132 / 1672 * 100%);
+  height: calc(90 / 941 * 100%);
+  filter: brightness(var(--arcade-light)) saturate(.85) drop-shadow(-.15cqw .15cqw .18cqw #090509dc);
+  transition: filter .8s ease;
+}
 .hero-scene__visibility-lift {
   z-index: 3;
   background-position: center;

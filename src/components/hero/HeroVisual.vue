@@ -66,6 +66,8 @@ onBeforeUnmount(() => {
       <picture class="hero-scene__plate hero-scene__plate--day"><img :src="HERO_SCENE.day" :width="HERO_SCENE.width" :height="HERO_SCENE.height" alt="" fetchpriority="high"></picture>
       <picture class="hero-scene__plate hero-scene__plate--night" :style="{ opacity: nightOpacity }"><img :src="HERO_SCENE.night" :width="HERO_SCENE.width" :height="HERO_SCENE.height" alt="" decoding="async" @error="nightFailed = true"></picture>
       <HeroExterior :paused="effectsPaused" />
+      <img class="hero-scene__arcade" :src="HERO_SCENE.arcade" alt=""
+        :style="{ '--arcade-light': 0.79 - nightOpacity * 0.16 }" />
       <ChristmasTree :paused="effectsPaused" />
       <div class="hero-scene__clock"><HeroClock /></div>
       <div class="hero-scene__monitors"><HeroMonitorAnimations :paused="effectsPaused" /></div>

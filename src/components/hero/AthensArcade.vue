@@ -477,8 +477,8 @@ defineExpose({ open, show });
   <svg v-if="hotspots !== false" class="arcade-hotspot-map" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid meet">
     <g class="telescope-hotspot-target" role="button" tabindex="0" aria-label="Open Athens arcade" aria-haspopup="dialog" @click.stop="show" @keydown.enter.prevent.stop="show" @keydown.space.prevent.stop="show">
       <title>Hidden in plain sight · Athens arcade</title>
-      <circle class="telescope-hotspot-target__halo" cx="190" cy="488" r="57" />
-      <circle class="telescope-hotspot-target__shape" cx="190" cy="488" r="45" />
+      <circle class="telescope-hotspot-target__halo" cx="180" cy="495" r="64" />
+      <rect class="telescope-hotspot-target__shape" x="126" y="449" width="108" height="92" rx="8" />
       <g class="telescope-hotspot-target__label"><rect x="110" y="558" width="160" height="30" rx="2" /><text x="190" y="578" text-anchor="middle">Enter the arcade</text></g>
     </g>
   </svg>
