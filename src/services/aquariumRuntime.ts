@@ -4,6 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { assetUrl } from "./assetUrl";
 import { applyAquariumWater, createTankOptics } from "./aquariumOptics";
+import { replaceMossTuft } from "./aquariumMoss";
+import { dressAquariumFloor, orderFreshwaterMesh } from "./aquariumFloor";
 import { createReefSurface, lightReefFloor, reefWaves } from "./reefSurface";
 import { animateReefAnimals } from "./reefLife";
 import { createAquariumLife } from "./aquariumLife";
@@ -33,7 +35,7 @@ function disposeScene(scene: THREE.Object3D) {
     for (const value of Object.values(material)) {
       if (!(value instanceof THREE.Texture)) continue;
       textures.add(value);
-      if (value.source.data instanceof ImageBitmap) bitmaps.add(value.source.data);
+      if (typeof ImageBitmap !== "undefined" && value.source.data instanceof ImageBitmap) bitmaps.add(value.source.data);
     }
     material.dispose();
   }
@@ -149,8 +151,8 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
 
   const request = new AbortController();
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(reef ? 0x073149 : 0xe4eef0);
-  scene.add(new THREE.HemisphereLight(0xfffaf0, 0x87948b, 1.8));
+  scene.background = new THREE.Color(reef ? 0x073149 : 0x071210);
+  scene.add(new THREE.HemisphereLight(reef ? 0xfffaf0 : 0xe7fff6, reef ? 0x87948b : 0x607a69, reef ? 1.8 : 1.32));
   const bounce = new THREE.DirectionalLight(0xe4f0ef, .72);
   bounce.position.set(-.42,.61,.72);
   scene.add(bounce);
@@ -174,7 +176,10 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   let ready = false;
   let disposed = false;
   let frame = 0;
-  let lastDraw = 0;
+  const frameInterval = 1000 / 30;
+  let nextSimulation = 0;
+  let viewChanged = false;
+  let lastReefFood = 0;
   let lastTick = 0;
   let slowFrames = 0;
   let animationStart = 0;
@@ -184,10 +189,17 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   let presented = false;
   function draw() {
     if (!ready || disposed || document.hidden) return;
-    lastDraw = performance.now();
+    viewChanged = false;
     reefSurface?.capture(renderer,camera);
     renderer.render(scene, camera);
     if (!presented) { presented = true; onProgress(100); onReady(); }
+  }
+
+  function invalidateView() {
+    if (!ready || disposed || document.hidden || viewChanged) return;
+    viewChanged = true;
+    // Reduced motion has no continuous loop to pick up camera changes.
+    if (motion.matches) frame = requestAnimationFrame(draw);
   }
 
   function tick(now: number) {
@@ -199,7 +211,7 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
       if (renderer.getPixelRatio() > .75) {
         renderer.setPixelRatio(renderer.getPixelRatio() > 1 ? 1 : .75);
         life?.trimParticles();
-        resize();
+        viewChanged = true;
         slowFrames = 0;
       } else {
         fallback();
@@ -207,36 +219,49 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
       }
     }
     if (!animationStart) animationStart = now - waterTime.value * 1000;
-    if (now - lastDraw >= 40) {
+    // Allow for fractional refresh timestamps and keep the cadence on high-refresh
+    // screens. Skip missed updates after a stall instead of replaying them.
+    if (now + 1 >= nextSimulation) {
+      nextSimulation += frameInterval;
+      if (nextSimulation <= now + 1) nextSimulation = now + frameInterval;
       waterTime.value = (now - animationStart) / 1000;
       life?.update(waterTime.value);
       if (reefLife) {
         reefLife.update(waterTime.value);
-        const {food,canFeed} = reefLife.foodState();
-        onFood(food,canFeed);
+        const food = reefLife.foodCount();
+        if (food !== lastReefFood) {
+          lastReefFood = food;
+          onFood(food, true);
+        }
       }
-      draw();
+      viewChanged = true;
     }
+    if (viewChanged) draw();
     frame = requestAnimationFrame(tick);
   }
 
   function updateAnimation() {
     cancelAnimationFrame(frame);
     lastTick = animationStart = slowFrames = 0;
-    const {food,canFeed} = life?.snapshot() ?? reefLife?.foodState() ?? { food: 0, canFeed: false };
+    const {food,canFeed} = life?.foodState() ?? reefLife?.foodState() ?? { food: 0, canFeed: false };
+    lastReefFood = food;
     onFood(food,canFeed&&!motion.matches);
     if (!ready || disposed || document.hidden) return;
+    nextSimulation = performance.now() + frameInterval;
     draw();
     if (!motion.matches) frame = requestAnimationFrame(tick);
   }
 
+  let canvasWidth = 0;
   function resize() {
-    if (disposed || !host.clientWidth || !host.clientHeight) return;
+    if (disposed || !ready) return;
     const width = Math.min(host.clientWidth, host.clientHeight * camera.aspect);
+    if (!width || width === canvasWidth) return;
+    canvasWidth = width;
     renderer.setSize(width, width / camera.aspect, false);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${width / camera.aspect}px`;
-    draw();
+    if (presented) invalidateView();
   }
 
   function cleanup() {
@@ -245,7 +270,7 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
     request.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();
-    controls.removeEventListener("change", draw);
+    controls.removeEventListener("change", invalidateView);
     controls.dispose();
     optics?.dispose();
     reefSurface?.dispose();
@@ -297,7 +322,7 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
   canvas.addEventListener("webglcontextlost", fallback, options);
   motion.addEventListener("change", updateAnimation, options);
   document.addEventListener("visibilitychange", updateAnimation, options);
-  controls.addEventListener("change", draw);
+  controls.addEventListener("change", invalidateView);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
 
@@ -305,10 +330,15 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
     const length = Number(response.headers.get("content-length"));
     if (!response.body || !length || response.headers.has("content-encoding")) return response.arrayBuffer();
     let received = 0;
+    let progress = 5;
     const meter = new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         received += chunk.byteLength;
-        onProgress(5 + Math.min(75, Math.floor(75 * received / length)));
+        const percent = 5 + Math.min(75, Math.floor(75 * received / length));
+        if (percent !== progress) {
+          progress = percent;
+          onProgress(percent);
+        }
         controller.enqueue(chunk);
       }
     });
@@ -331,10 +361,18 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
     }
     onProgress(94);
     scene.add(habitat);
+    const floor = reef ? undefined : dressAquariumFloor(habitat);
+    let mossSeed = 0;
     habitat.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       const name=node.name.toLowerCase();
-      const plant = /rush|grass|fern|stem|whorled/.test(name) ? .075 : /broadleaf/.test(name) ? .14 : 0;
+      if (!reef && node instanceof THREE.InstancedMesh && name.includes("moss")) {
+        replaceMossTuft(node, ++mossSeed);
+      }
+      // Only rooted patches have a local ground plane. The carpet underlayer is terrain.
+      const plant = /rush|grass|fern|stem|whorled|broadleaf|moss|carpet/.test(name) && !name.includes("underlayer")
+        ? node.geometry.boundingBox?.max.y ?? 0 : 0;
+      if (!reef) orderFreshwaterMesh(node, name, plant > 0);
       for (const material of [node.material].flat()) {
         if (reef) {
           if (node.userData.reefLayer === "sky") {
@@ -348,7 +386,15 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
           }
           continue;
         }
-        applyAquariumWater(material,waterTime,{contact:node.geometry.hasAttribute("_contact"),plant});
+        if (material.map) material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        // Only this scan is closed. The coastal rock mesh has open edges.
+        if (name.includes("boulder_01")) material.side = THREE.FrontSide;
+        const wood = name.includes("driftwood");
+        if (wood) material.normalScale?.multiplyScalar(1.55);
+        applyAquariumWater(material,waterTime,{
+          contact:node.geometry.hasAttribute("_contact"),plant,wood,
+          floor:/substrate|underlayer/.test(name) ? floor : undefined,
+        });
       }
     });
     if (reef) {
@@ -358,7 +404,7 @@ export function mountAquarium(host: HTMLElement, onReady: () => void, onFallback
     }
     renderer.toneMappingExposure = reference.exposure;
     for (const saved of reference.lights) {
-      const lamp = new THREE.DirectionalLight(0xfffaf3, saved.intensity);
+      const lamp = new THREE.DirectionalLight(reef ? 0xfffaf3 : 0xffefd2, saved.intensity);
       lamp.position.fromArray(saved.position);
       lamp.target.position.fromArray(saved.target);
       scene.add(lamp, lamp.target);

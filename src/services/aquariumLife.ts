@@ -2,7 +2,7 @@ import { createSwimPlanner } from "./aquariumRoaming";
 import * as THREE from "three";
 import { makeTetra } from "./aquariumFish";
 import { currentX, currentZ } from "./aquariumCurrent";
-import { applyAquariumWater } from "./aquariumOptics";
+import { applyAquariumWater, sunlightGLSL } from "./aquariumOptics";
 
 export const WATERLINE = .414;
 const STEP = 1/30;
@@ -49,15 +49,15 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
   group.add(pellets);
 
   const motes=new THREE.BufferGeometry();
-  const bubbleCount=30;
+  const bubbleCount=68;
   const particleCount=88+bubbleCount;
   const drift = new Float32Array(particleCount*3);
   const bubbleSize=new Float32Array(particleCount);
   function seedBubble(i:number, stagger:boolean) {
-    const side=i%2 ? 1 : -1;
-    drift[i*3]=side*(.205+.078*Math.random());
-    drift[i*3+1]=.146+(stagger ? .253 : .043)*Math.random();
-    drift[i*3+2]=(.14 - (i%3)*.10)+.04*Math.random();
+    const stream=i%5;
+    drift[i*3]=[-.31,-.18,-.045,.132,.284][stream]+.022*(Math.random()-.5);
+    drift[i*3+1]=.082+(stagger ? .32 : .032)*Math.random();
+    drift[i*3+2]=[.13,.061,.095,-.042,.118][stream]+.027*Math.random();
   }
   for(let i=0;i<particleCount;i++){
     if(i<bubbleCount){
@@ -73,7 +73,10 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
   motes.setAttribute("bubbleSize",new THREE.BufferAttribute(bubbleSize,1));
   const points=new THREE.Points(motes,new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,
+    uniforms:{ waterTime:time },
     vertexShader:`attribute float bubbleSize;
+      uniform float waterTime;
+      ${sunlightGLSL}
       varying float soft;
       varying float bubble;
       void main() {
@@ -81,8 +84,8 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
         gl_Position=projectionMatrix*mv;
         bubble=step(.01,bubbleSize);
         gl_PointSize=clamp(mix(2.4,8.2*bubbleSize,bubble)/-mv.z,1.,11.);
-        soft=.45+.55*fract(sin(dot(position,vec3(13.71,11.44,47.51)))*4375.5);
-        soft=mix(soft,smoothstep(.15,.193,position.y)*(1.-smoothstep(.392,.413,position.y)),bubble);
+        soft=.17+1.6*sunlight(position,waterTime);
+        soft=mix(soft,smoothstep(.085,.133,position.y)*(1.-smoothstep(.392,.413,position.y)),bubble);
       }`,
     fragmentShader:`varying float soft;
       varying float bubble;
@@ -314,12 +317,15 @@ export function createAquariumLife(time: {value:number}, publish: (count:number,
       pellets.setMatrixAt(n++,model.matrix);
     }
     pellets.count=n;
-    pellets.instanceMatrix.needsUpdate=true;
-    if(pellets.instanceColor) pellets.instanceColor.needsUpdate=true;
+    if (n) {
+      pellets.instanceMatrix.needsUpdate=true;
+      if(pellets.instanceColor) pellets.instanceColor.needsUpdate=true;
+    }
     motes.attributes.position.needsUpdate=true;
     notify();
   }
   update(0,true);
   return {group,update,feed,tap,trimParticles:()=>motes.setDrawRange(0,bubbleCount+24),
+    foodState:()=>({food:lastCount,canFeed:lastCanFeed}),
     snapshot:()=>({fish:fish.map(f=>[...f.p.toArray(),f.target]),food:lastCount,canFeed:lastCanFeed,simTime})};
 }

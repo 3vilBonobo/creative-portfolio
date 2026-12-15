@@ -1,6 +1,22 @@
 import * as THREE from "three";
 import { currentGLSL } from "./aquariumCurrent";
 
+const ripplesGLSL = `
+  vec2 surfaceSlope(vec2 p,float t) {
+    return vec2(cos(dot(p,vec2(104.,58.))+1.8*sin(19.*p.y)+t*1.22),
+                sin(dot(p,vec2(-48.,131.))+1.2*sin(22.*p.x)-t*.94));
+  }`;
+
+// Project the same drifting surface light onto the back glass, habitat and particles.
+export const sunlightGLSL = `
+  float sunlight(vec3 p, float t) {
+    float x = p.x + .32*(.414-p.y) + .16*p.z;
+    float bend = .012*sin(24.*x + t*.46) + .007*cos(41.*p.z - t*.31);
+    float gap = x + bend - .17;
+    float shafts = .5 + .32*sin(56.*x + 80.*bend) + .18*cos(127.*x - t*.52);
+    return (.28 + .72*shafts)*(.34 + .66*exp(-23.*gap*gap));
+  }`;
+
 // Ported from the validated aquarium-production runtime viewer.
 export function createTankOptics(waterTime: { value: number }) {
   const tankOptics = new THREE.Group();
@@ -21,16 +37,15 @@ export function createTankOptics(waterTime: { value: number }) {
     fragmentShader:`
       varying vec3 surfacePoint;
       uniform float waterTime;
+      ${ripplesGLSL}
       float crown(vec2 p, vec2 center, vec2 radii) {
         vec2 d = (p-center)/radii;
         return 1.0-smoothstep(.72,1.19,dot(d,d));
       }
       void main() {
         vec2 p = surfacePoint.xz;
-        vec3 n = normalize(vec3(
-          .096*cos(dot(p,vec2(104.,58.))+1.8*sin(19.*p.y)+waterTime*.9),
-          1.0,
-          .10*sin(dot(p,vec2(-48.,131.))+1.2*sin(22.*p.x)-waterTime*.72)));
+        vec2 slope = surfaceSlope(p,waterTime);
+        vec3 n = normalize(vec3(.096*slope.x,1.,.10*slope.y));
         vec3 view = normalize(cameraPosition-surfacePoint);
         float grazing = 1.0-clamp(abs(dot(n,view)),0.,1.);
         float fresnel = .0204+.9796*pow(grazing,5.);
@@ -41,8 +56,9 @@ export function createTankOptics(waterTime: { value: number }) {
         float detail = .72+.28*sin(67.*footprint.x+28.*footprint.y);
         float ripple = .5+.5*cos(dot(p,vec2(125.,207.))+2.*sin(p.x*17.)+waterTime*.9);
         float rim = 1.-smoothstep(.0,.0045,.222-abs(p.y));
-        vec3 tint = mix(vec3(.51,.68,.70),vec3(.021,.116,.042)*detail,canopy);
-        gl_FragColor = vec4(tint, max(rim*.32,fresnel * mix(.20+.19*ripple,.91,canopy)));
+        vec3 tint = mix(vec3(.78,1.,.92)*(.73+.67*ripple),vec3(.043,.16,.069)*detail,canopy);
+        tint += vec3(.96,.81,.48)*pow(max(dot(reflected,normalize(vec3(.12,-.22,-1.))),0.),85.);
+        gl_FragColor = vec4(tint, max(rim*.72,mix(.38+.24*ripple+.28*fresnel,.87,canopy)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -97,6 +113,7 @@ export function createTankOptics(waterTime: { value: number }) {
   right.material = sideMaterial.clone();
   right.position.x = .45;
   const backing = new THREE.Mesh(new THREE.PlaneGeometry(.90,.45),new THREE.ShaderMaterial({
+    uniforms:{ waterTime },
     vertexShader:`
       varying vec2 panelUV;
       void main() {
@@ -105,18 +122,16 @@ export function createTankOptics(waterTime: { value: number }) {
       }`,
     fragmentShader:`
       varying vec2 panelUV;
+      uniform float waterTime;
+      ${sunlightGLSL}
       void main() {
         vec2 uv = panelUV;
-        float horizon = .46+.035*sin(uv.x*5.+.3)+.014*cos(uv.x*10.);
-        float altitude = uv.y-horizon;
-        float glow = exp(-24.*altitude*altitude);
-        float side = .74+.26*exp(-7.*pow(uv.x-.57,2.));
-        float cloud = .5+.5*sin(uv.x*13.+uv.y*7.+.7*cos(uv.x*7.-uv.y*11.));
-        vec3 lower = mix(vec3(.19,.32,.28),vec3(.52,.67,.59),smoothstep(.0,.48,uv.y));
-        vec3 upper = mix(vec3(.44,.67,.76),vec3(.23,.44,.60),smoothstep(.45,1.,uv.y));
-        vec3 panel = mix(lower,upper,smoothstep(-.075,.18,altitude));
-        panel = mix(panel,vec3(1.13,1.14,.91),glow*side*(.66+.11*cloud));
-        panel += vec3(.026,.029,.035)*cloud;
+        vec3 point = vec3((uv.x-.5)*.9,uv.y*.45,-.227);
+        float beam = sunlight(point,waterTime);
+        float glow = smoothstep(.08,1.,uv.y);
+        vec3 panel = mix(vec3(.012,.065,.060),vec3(.16,.44,.38),glow);
+        panel += vec3(.65,.72,.42)*glow*beam;
+        panel *= .62 + .38*sin(3.14159*uv.x);
         gl_FragColor = vec4(panel,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -156,17 +171,29 @@ export function createTankOptics(waterTime: { value: number }) {
     }
   }
   const tank = new THREE.Group();
-  tank.add(tankOptics,backing);
+  // The illuminated lid is visible through the ripples when viewed from below.
+  const lid = new THREE.Mesh(new THREE.PlaneGeometry(.894,.444),
+    new THREE.MeshBasicMaterial({color:0xc2e4da, toneMapped:false}));
+  lid.rotation.x=Math.PI/2;
+  lid.position.y=.449;
+  tank.add(tankOptics,backing,lid);
   return { group:tank,captureSides,dispose:()=>reflectionMaps.forEach(target=>target.dispose()) };
 }
 
-type WaterOptions = { contact?: boolean; plant?: number; fish?: boolean };
+type WaterOptions = { contact?: boolean; plant?: number; fish?: boolean; floor?:THREE.Texture; wood?:boolean };
 
 export function applyAquariumWater(material: THREE.Material, waterTime: {value:number}, options: WaterOptions = {}) {
-  const {contact = false, plant = 0, fish = false}=options;
-  material.customProgramCacheKey = () => `aquarium-water-${contact}-${plant}-${fish}`;
+  const {contact = false, plant = 0, fish = false, floor, wood=false}=options;
+  const tuft = material.name === "Generated grass";
+  material.customProgramCacheKey = () => `aquarium-water-${contact}-${plant}-${fish}-${!!floor}-${wood}-${tuft}`;
   material.onBeforeCompile = shader => {
     shader.uniforms.waterTime=waterTime;
+    if (floor) shader.uniforms.bankMap={value:floor};
+    // Both sides of a grass card represent the same upward-facing tuft.
+    if (tuft) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      normal *= faceDirection;
+    `);
     const fishWave = fish ? `
       attribute vec3 swim;
       float tailWave(float x) {
@@ -195,11 +222,14 @@ export function applyAquariumWater(material: THREE.Material, waterTime: {value:n
       #endif
       wetPoint = (modelMatrix * wet).xyz;
       ${plant ? `
-        float height = clamp(position.y/${plant.toFixed(3)},0.,1.4);
+        float height = clamp(position.y/${plant.toFixed(6)},0.,1.);
         vec2 flow = aquariumCurrent(wetPoint,waterTime);
-        vec3 offset = vec3(flow.x,0.,flow.y)*height*height*.9;
-        offset *= (1.-.35*cos(wetPoint.x*31.+wetPoint.z*17.+waterTime*.6));
-        offset *= smoothstep(.001,.009,waterTime);
+        float phase = dot(wetPoint.xz,vec2(34.,-21.)) - waterTime*1.22 + height*.62;
+        float flutter = sin(phase*2.1 + wetPoint.z*83. + waterTime*.53);
+        flow += vec2(.0036*sin(phase)+.0012*flutter,.0018*cos(phase));
+        float flex = height*height*${(plant * 12).toFixed(5)};
+        vec3 offset = vec3(flow.x,-.075*length(flow),flow.y)*flex;
+        offset *= smoothstep(0.,1.2,waterTime);
         wetPoint += offset;
         #ifdef USE_INSTANCING
           mat3 localToTank = mat3(modelMatrix * instanceMatrix);
@@ -210,26 +240,52 @@ export function applyAquariumWater(material: THREE.Material, waterTime: {value:n
       ` : ''}
     `);
     shader.fragmentShader=`varying vec3 wetPoint;
+      ${sunlightGLSL}
+      ${ripplesGLSL}
+      ${floor ? 'uniform sampler2D bankMap;' : ''}
       varying float wetOcclusion;
       uniform float waterTime;
       `+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      ${floor ? `
+        vec4 sediment = texture2D(bankMap,wetPoint.xz/vec2(.9,.45)+.5);
+        diffuseColor.rgb = mix(diffuseColor.rgb,sediment.rgb,sediment.a);
+      ` : ''}
+      ${wood ? `
+        // The GLB's V coordinate follows the branch, U runs across the grain.
+        vec2 bark = vMapUv;
+        float fibre = bark.x + .017*sin(11.*bark.y+5.*bark.x) + .008*sin(29.*bark.y+13.*bark.x);
+        float split = abs(sin(53.*fibre+1.6*sin(17.*fibre)+.45*sin(15.*bark.y)));
+        float groove = (1.-smoothstep(.0,.24,split))*(1.-smoothstep(.015,.055,fwidth(fibre)));
+        float stain = .5+.5*sin(fibre*22.+sin(8.*bark.y));
+        diffuseColor.rgb *= vec3(1.10,.88,.69)*(.71+.52*stain)*(1.-.62*groove);
+        diffuseColor.rgb *= mix(.54,1.,wetOcclusion);
+      ` : ''}
+    `).replace('#include <aomap_fragment>',`
       #include <aomap_fragment>
       reflectedLight.indirectDiffuse *= wetOcclusion;
-      vec2 flow = wetPoint.xz*113.;
-      float crest = abs(sin(flow.x+.8*sin(flow.y*.71+waterTime*.52)+waterTime*.71)
-                      + sin(flow.y*.83+.6*sin(flow.x*.61-waterTime*.45)));
-      float glint = smoothstep(1.63,1.97,crest);
-      float depth = smoothstep(.015,.42,wetPoint.y);
-      reflectedLight.directDiffuse *= mix(1.,wetOcclusion,.37)*(1.+glint*.27*(.35+.65*depth)*wetOcclusion);
+      float beam = sunlight(wetPoint,waterTime);
+      vec2 surfaceUV = wetPoint.xz + vec2(.32,.11)*(.414-wetPoint.y);
+      vec2 flow = surfaceUV*76. + .87*surfaceSlope(surfaceUV,waterTime);
+      flow += .85*sin(surfaceUV.yx*55. + vec2(.65,-.48)*waterTime);
+      float crest = sin(flow.x+waterTime*.67)+cos(flow.y-waterTime*.54)+.55*sin(flow.x+flow.y);
+      float glint = 1.-smoothstep(.02,.48,abs(crest));
+      reflectedLight.directDiffuse *= mix(1.,wetOcclusion,.52)*(.69+.63*beam+glint*(.18+beam*1.12));
+      ${fish ? '' : `
+        float mottling = sin(wetPoint.x*93.+sin(wetPoint.z*156.))*cos(wetPoint.y*120.+wetPoint.z*82.);
+        reflectedLight.indirectDiffuse *= 1.+mottling*.16;
+        reflectedLight.directDiffuse *= 1.+mottling*vec3(.14,.08,.04);
+      `}
     `).replace('#include <opaque_fragment>',`
       vec3 towardCamera = normalize(cameraPosition - wetPoint);
       vec3 wall = mix(vec3(-.447,.003,-.222),vec3(.447,.414,.222),step(vec3(0.),towardCamera));
       vec3 exits = abs(wall-wetPoint)/max(abs(towardCamera),vec3(.0001));
       float waterPath = min(min(exits.x,exits.y),exits.z);
       float submerged = 1.-smoothstep(.411,.417,wetPoint.y);
-      vec3 transmission = exp(-vec3(.99,.40,.23)*waterPath*submerged);
-      outgoingLight = outgoingLight*transmission + vec3(.10,.23,.22)*(1.-transmission);
+      vec3 transmission = exp(-vec3(1.42,.61,.49)*waterPath*submerged);
+      vec3 haze = vec3(.045,.21,.19)+vec3(.16,.21,.12)*beam;
+      outgoingLight = outgoingLight*transmission + haze*(1.-transmission);
       ${fish ? `float flash = pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
         float blue = smoothstep(.09,.31,diffuseColor.b-diffuseColor.r);
         outgoingLight += vec3(.008,.20,.27)*blue*(.42+.58*flash);` : ''}

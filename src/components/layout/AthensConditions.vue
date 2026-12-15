@@ -14,7 +14,7 @@ const source = computed(() => {
   }
 });
 const moon = computed(() => {
-  if (state.value.timePhase !== "night") return null;
+  if (state.value.timePhase !== "dusk" && state.value.timePhase !== "night") return null;
   return previewMoonPhase.value === null
     ? getMoonAppearance(now.value)
     : getPreviewMoonAppearance(previewMoonPhase.value, previewMoonProgress.value);

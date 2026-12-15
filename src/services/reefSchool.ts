@@ -42,7 +42,10 @@ export function reefCollision(habitat: THREE.Object3D) {
     for (let x=Math.floor((p.x-radius)/size); x<=Math.floor((p.x+radius)/size); x++) {
       for (let y=Math.floor((p.y-radius)/size); y<=Math.floor((p.y+radius)/size); y++) {
         const bucket = cells.get(key(x,y));
-        if (bucket?.some(([lo,hi])=>p.z+radius>lo && p.z-radius<hi)) return true;
+        if (!bucket) continue;
+        for (const interval of bucket) {
+          if (p.z+radius>interval[0] && p.z-radius<interval[1]) return true;
+        }
       }
     }
     return false;
@@ -379,6 +382,10 @@ export function createReefSchool(habitat: THREE.Object3D) {
       }
       f.alarm=Math.max(0,f.alarm-dt*.72);
     }
+    if (!crumbs.length) {
+      batches.flakes.count = batches.tablets.count = batches.pellets.count = 0;
+      return;
+    }
     const counts={flakes:0,tablets:0,pellets:0};
     for(const piece of crumbs)counts[piece.kind]++;
     for(const kind of Object.keys(batches) as ReefFood[]){
@@ -444,6 +451,6 @@ export function createReefSchool(habitat: THREE.Object3D) {
     if(wasEmpty)nextApproach=Math.max(nextApproach,last+.6);
   }
   const foodState=()=>({food:crumbs.length,canFeed:true});
-  return {register,registerSnail:(snail:THREE.Mesh)=>snails.add(snail),graze,update,tap,feed,foodState,snapshot:()=>({...foodState(),eaten,snailBites,lastDrop:{...lastDrop},
+  return {register,registerSnail:(snail:THREE.Mesh)=>snails.add(snail),graze,update,tap,feed,foodState,foodCount:()=>crumbs.length,snapshot:()=>({...foodState(),eaten,snailBites,lastDrop:{...lastDrop},
     approachingFood:fish.filter(f=>f.target).length, population:fish.length, startled:fish.filter(f=>f.alarm>.01).length, intersections:fish.filter(f=>blocked(f.mesh.position,f.radius)).length})};
 }

@@ -6123,7 +6123,7 @@ body.telescope-is-open {
   margin: 0.7rem auto 0;
   text-align: center;
 }
-.telescope-app[data-time-phase="night"] .telescope-app__header .telescope-app__exit {
+.telescope-app:is([data-time-phase="dusk"], [data-time-phase="night"]) .telescope-app__header .telescope-app__exit {
   border-color: #ff315d;
   background: #2a0611;
   color: #ffe3ea;
@@ -6135,12 +6135,12 @@ body.telescope-is-open {
     0 0 0.35rem #fff,
     0 0 0.8rem #ff315d;
 }
-.telescope-app[data-time-phase="night"] .telescope-app__header .telescope-app__exit span {
+.telescope-app:is([data-time-phase="dusk"], [data-time-phase="night"]) .telescope-app__header .telescope-app__exit span {
   color: #ff7a98;
   text-shadow: 0 0 0.6rem #ff174d;
 }
-.telescope-app[data-time-phase="night"] .telescope-app__header .telescope-app__exit:hover,
-.telescope-app[data-time-phase="night"] .telescope-app__header .telescope-app__exit:focus-visible {
+.telescope-app:is([data-time-phase="dusk"], [data-time-phase="night"]) .telescope-app__header .telescope-app__exit:hover,
+.telescope-app:is([data-time-phase="dusk"], [data-time-phase="night"]) .telescope-app__header .telescope-app__exit:focus-visible {
   background: #4a0718;
   box-shadow:
     0 0 0.6rem #ff174d,
@@ -6733,6 +6733,12 @@ body.puzzle-book-is-open {
 body.aquarium-is-open {
   overflow: hidden;
 }
+/* The aquarium is teleported to body, outside the covered portfolio. */
+body.aquarium-is-open #app *,
+body.aquarium-is-open #app *::before,
+body.aquarium-is-open #app *::after {
+  animation-play-state: paused !important;
+}
 .aquarium-ambient {
   position: absolute;
   z-index: 10;
@@ -6863,6 +6869,24 @@ body.aquarium-is-open {
   background: radial-gradient(circle at 50% 40%, #24332f 0, #0a100e 70%);
   color: #effff8;
   isolation: isolate;
+}
+.aquarium-app:has(.aquarium-app__tank:not(.reef-tank)) {
+  background:
+    radial-gradient(ellipse 52% 24% at 50% 12%, #bde8d7, #68998c99 48%, transparent 100%),
+    radial-gradient(ellipse 52% 14% at 50% 89%, #18413966, transparent),
+    radial-gradient(ellipse 66% 56% at 50% 42%, #19312d, #071210 78%, #020506);
+}
+.aquarium-app__tank:not(.reef-tank) {
+  background: #060e0e;
+  border-color: #091311;
+  border-top-color: #b6d9cd;
+  box-shadow:
+    0 1.1rem 1.6rem #000d,
+    0 0 0 1px #99e4d32e,
+    0 -0.5rem 2.8rem #a8ffe34d;
+}
+.aquarium-app:has(.aquarium-app__tank:not(.reef-tank))::after {
+  background: radial-gradient(ellipse at 50% 24%, transparent 46%, #0009 100%);
 }
 .aquarium-app::after {
   content: "";
@@ -7168,6 +7192,39 @@ body.aquarium-is-open {
   .aquarium-app::after {
     background: radial-gradient(ellipse at center, transparent 30%, #000c 100%);
   }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .aquarium-app__tank {
+    width: min(100%, calc(100dvh * 1800 / 806));
+    border: 0;
+    border-radius: 0;
+  }
+  .aquarium-app__tank.reef-tank { width: min(100%, 160dvh); }
+  .aquarium-app::after { background: linear-gradient(#0007, transparent 20% 80%, #0008); }
+  .aquarium-app__header {
+    top: max(.4rem, env(safe-area-inset-top));
+    left: max(.6rem, env(safe-area-inset-left));
+    right: max(.6rem, env(safe-area-inset-right));
+    align-items: center;
+  }
+  .aquarium-app__header > div { pointer-events: none; }
+  .aquarium-app__header p { display: none; }
+  .aquarium-app__header h2 { font-size: 1.4rem; text-shadow: 0 1px 5px #000; }
+  .aquarium-app__header button,
+  .aquarium-app__feed {
+    min-height: 2.25rem;
+    padding: .3rem .6rem;
+    background: #041712d9;
+  }
+  .aquarium-app__guidance {
+    bottom: max(.4rem, env(safe-area-inset-bottom));
+    padding-inline: max(.5rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    gap: .2rem;
+    pointer-events: none;
+    text-shadow: 0 1px 3px #000, 0 0 5px #000;
+  }
+  .tank-actions { gap: .3rem; }
+  .tank-actions button { pointer-events: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .aquarium-ambient__wash,
